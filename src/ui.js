@@ -31,6 +31,36 @@ function svgUse(id, cls) {
 
 const UI = {
   el: {},
+  selected: null,
+
+  select(r, c) {
+    this.selected = { r, c };
+    this.paintSelection();
+  },
+
+  clearSelection() {
+    this.selected = null;
+    this.paintSelection();
+  },
+
+  paintSelection() {
+    const board = this.el.board;
+    if (!board) return;
+    board.querySelectorAll('.cell.selected').forEach((el) => el.classList.remove('selected'));
+    if (!this.selected) return;
+    const el = board.querySelector('.cell[data-r="' + this.selected.r + '"][data-c="' + this.selected.c + '"]');
+    if (el) el.classList.add('selected');
+  },
+
+  // Eşleşme doğurmayan takasta taşı sallar.
+  shake(pos) {
+    if (!pos || !this.el.board) return;
+    const el = this.el.board.querySelector('.cell[data-r="' + pos.r + '"][data-c="' + pos.c + '"] .tile');
+    if (!el) return;
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+  },
 
   init() {
     const holder = document.createElement('div');
@@ -111,7 +141,8 @@ const UI = {
             div.innerHTML = svgUse('o-exit');
           } else if (cell.tile) {
             const sym = cell.tile.power ? ART.power[cell.tile.power] : ART.tile[cell.tile.color];
-            div.innerHTML = '<div class="tile' + (cell.tile.power ? ' power ' + cell.tile.power : '') + '">' +
+            const dir = cell.tile.dir ? ' data-dir="' + cell.tile.dir + '"' : '';
+            div.innerHTML = '<div class="tile' + (cell.tile.power ? ' power ' + cell.tile.power : '') + '"' + dir + '>' +
               svgUse(sym) + '</div>';
           }
           if (cell.ice > 0) {
@@ -126,6 +157,7 @@ const UI = {
       if (!e.alive || e.kind === 'exit') continue;
       board.appendChild(this.entityEl(e));
     }
+    this.paintSelection();
   },
 
   entityEl(e) {

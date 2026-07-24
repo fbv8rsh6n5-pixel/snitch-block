@@ -63,30 +63,120 @@ const Board = {
     return !!cell && cell.type === 'cell' && cell.ice === 0 && !cell.entity && !cell.tile && !cell.exit;
   },
 
-  // Aynı renkli, birbirine dik komşu tile grubunu bulur.
-  findGroup(state, r, c) {
-    const start = this.at(state, r, c);
-    if (!this.isFreeTile(start) || start.tile.power) return [];
-    const color = start.tile.color;
-    const seen = new Set([r + ',' + c]);
-    const stack = [[r, c]];
-    const group = [];
+  // Eşleşmeye katılabilen tile: buzsuz, engelsiz ve power-up olmayan.
+  isMatchable(cell) {
+    return this.isFreeTile(cell) && !cell.tile.power;
+  },
 
-    while (stack.length) {
-      const [cr, cc] = stack.pop();
-      group.push([cr, cc]);
-      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-      for (const [dr, dc] of dirs) {
-        const nr = cr + dr, nc = cc + dc;
-        const key = nr + ',' + nc;
-        if (seen.has(key)) continue;
-        const cell = this.at(state, nr, nc);
-        if (!this.isFreeTile(cell) || cell.tile.power || cell.tile.color !== color) continue;
-        seen.add(key);
-        stack.push([nr, nc]);
+  sameColor(cell, color) {
+    return this.isMatchable(cell) && cell.tile.color === color;
+  },
+
+  // Yatay ve dikey 3+ dizileri bulur; kesişen dizileri (L / T) tek gruba birleştirir.
+  // Dönen her grup: { cells, maxH, maxV }.
+  findMatches(state) {
+    const runs = [];
+
+    for (let r = 0; r < state.rows; r++) {
+      let c = 0;
+      while (c < state.cols) {
+        const cell = state.grid[r][c];
+        if (!this.isMatchable(cell)) { c++; continue; }
+        let end = c + 1;
+        while (end < state.cols && this.sameColor(state.grid[r][end], cell.tile.color)) end++;
+        const len = end - c;
+        if (len >= 3) {
+          const cells = [];
+          for (let i = c; i < end; i++) cells.push([r, i]);
+          runs.push({ cells, dir: 'h', len });
+        }
+        c = end;
       }
     }
-    return group;
+
+    for (let c = 0; c < state.cols; c++) {
+      let r = 0;
+      while (r < state.rows) {
+        const cell = state.grid[r][c];
+        if (!this.isMatchable(cell)) { r++; continue; }
+        let end = r + 1;
+        while (end < state.rows && this.sameColor(state.grid[end][c], cell.tile.color)) end++;
+        const len = end - r;
+        if (len >= 3) {
+          const cells = [];
+          for (let i = r; i < end; i++) cells.push([i, c]);
+          runs.push({ cells, dir: 'v', len });
+        }
+        r = end;
+      }
+    }
+
+    // Ortak hücresi olan dizileri birleştir.
+    const groups = [];
+    for (const run of runs) {
+      const keys = run.cells.map(([r, c]) => r + ',' + c);
+      const hit = groups.filter((g) => keys.some((k) => g.keys.has(k)));
+      if (!hit.length) {
+        groups.push({ keys: new Set(keys), maxH: run.dir === 'h' ? run.len : 0, maxV: run.dir === 'v' ? run.len : 0 });
+        continue;
+      }
+      const target = hit[0];
+      for (const k of keys) target.keys.add(k);
+      target.maxH = Math.max(target.maxH, run.dir === 'h' ? run.len : 0);
+      target.maxV = Math.max(target.maxV, run.dir === 'v' ? run.len : 0);
+      for (let i = 1; i < hit.length; i++) {
+        for (const k of hit[i].keys) target.keys.add(k);
+        target.maxH = Math.max(target.maxH, hit[i].maxH);
+        target.maxV = Math.max(target.maxV, hit[i].maxV);
+        groups.splice(groups.indexOf(hit[i]), 1);
+      }
+    }
+
+    return groups.map((g) => ({
+      cells: Array.from(g.keys).map((k) => k.split(',').map(Number)),
+      maxH: g.maxH,
+      maxV: g.maxV,
+    }));
+  },
+
+  powerForGroup(group) {
+    const rules = CONFIG.matchRules;
+    if (group.maxH >= rules.tntLen || group.maxV >= rules.tntLen) return 'tnt';
+    if (group.maxH >= 3 && group.maxV >= 3) return 'rocket';
+    if (group.maxH >= rules.snitchLen || group.maxV >= rules.snitchLen) return 'snitch';
+    return null;
+  },
+
+  // Roketin yönü rastgele değil: hangi kol daha uzunsa roket o yöne ateş eder.
+  // Oyuncu böylece kamerayı/lazeri vuracak hattı bilerek kurabilir.
+  rocketDir(group) {
+    return group.maxH >= group.maxV ? 'h' : 'v';
+  },
+
+  // İki komşu tile'ın yerini değiştirmek eşleşme doğuruyor mu?
+  swapMakesMatch(state, r1, c1, r2, c2) {
+    const a = this.at(state, r1, c1);
+    const b = this.at(state, r2, c2);
+    if (!this.isMatchable(a) || !this.isMatchable(b)) return false;
+    const t = a.tile; a.tile = b.tile; b.tile = t;
+    const found = this.findMatches(state).length > 0;
+    const t2 = a.tile; a.tile = b.tile; b.tile = t2;
+    return found;
+  },
+
+  // Board kurulurken ve shuffle sonrası hazır eşleşme kalmasın.
+  removeInitialMatches(state) {
+    let guard = 0;
+    while (guard++ < 120) {
+      const matches = this.findMatches(state);
+      if (!matches.length) return;
+      for (const g of matches) {
+        for (const [r, c] of g.cells) {
+          const cell = this.at(state, r, c);
+          if (cell && cell.tile && !cell.tile.power) cell.tile.color = randomColor();
+        }
+      }
+    }
   },
 
   // Bir kolondaki tile'ları bariyerler (void / buz / obstacle) arasındaki
@@ -164,13 +254,14 @@ const Board = {
     }
   },
 
+  // Oynanabilir hamle: patlatılabilir bir power-up ya da eşleşme doğuran bir takas.
   hasAnyMove(state) {
     for (let r = 0; r < state.rows; r++) {
       for (let c = 0; c < state.cols; c++) {
         const cell = state.grid[r][c];
-        if (!this.isFreeTile(cell)) continue;
-        if (cell.tile.power) return true;
-        if (this.findGroup(state, r, c).length >= 2) return true;
+        if (this.isFreeTile(cell) && cell.tile.power) return true;
+        if (this.swapMakesMatch(state, r, c, r, c + 1)) return true;
+        if (this.swapMakesMatch(state, r, c, r + 1, c)) return true;
       }
     }
     return false;

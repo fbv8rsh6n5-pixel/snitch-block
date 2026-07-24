@@ -66,6 +66,9 @@ const LEVELS = [
       { kind: 'bulbBox', r: 9, c: 6, w: 2, h: 2, reward: '4 sarı' },
     ],
     goals: { camera: 1, snitchBlock: 1, ice: 28 },
+    // §9 dengeleme kolu: board iki dar (3 sütunluk) üretim alanına bölündüğü için
+    // Camera 4 yerine 3 vuruşta düşüyor; hamle bütçesi dokümandaki gibi 27 kalıyor.
+    hp: { camera: 3 },
     snitchPriority: [
       { r: 9, c: 1 }, { r: 9, c: 6 }, { r: 8, c: 1 }, { r: 9, c: 4 },
     ],

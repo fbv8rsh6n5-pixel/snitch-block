@@ -22,7 +22,8 @@ const Obstacles = {
         alive: true,
         reward: def.reward || null,
         slots: def.slots ? def.slots.slice() : null,
-        hp: CONFIG.hp[def.kind] || 1,
+        // Bölüm kendi dengeleme kolunu çekebilir (doküman §9).
+        hp: (level.hp && level.hp[def.kind]) || CONFIG.hp[def.kind] || 1,
       };
       entity.maxHp = entity.hp;
 

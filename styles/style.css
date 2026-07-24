@@ -297,7 +297,22 @@ html, body {
   to   { transform: none; opacity: 1; }
 }
 
+/* Seçili taş ve geçersiz takas geri bildirimi */
+.cell.selected {
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 14px rgba(255, 255, 255, .55);
+  z-index: 2;
+}
+.cell.selected .tile { transform: scale(1.1); animation: none; }
+
+.tile.shake { animation: shake .3s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-14%) rotate(-6deg); }
+  75% { transform: translateX(14%) rotate(6deg); }
+}
+
 .tile.power .art { filter: drop-shadow(0 0 6px rgba(255, 224, 130, .9)) drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.tile.rocket[data-dir="v"] .art { transform: rotate(90deg); }
 .tile.snitch { animation: bob 1.2s ease-in-out infinite; }
 @keyframes bob {
   0%, 100% { transform: translateY(0) scale(1); }

@@ -36,22 +36,21 @@ for (let i = 0; i < LEVELS.length; i++) {
 
     let guard = 0;
     while (state.status === 'playing' && guard++ < 500) {
+      // Geçerli takasları ve patlatılabilir power-up'ları topla.
       const options = [];
       for (let r = 0; r < state.rows; r++) {
         for (let c = 0; c < state.cols; c++) {
           const cell = state.grid[r][c];
-          if (!Board.isFreeTile(cell)) continue;
-          if (cell.tile.power) { options.push([r, c, 100]); continue; }
-          const size = Board.findGroup(state, r, c).length;
-          if (size >= 2) options.push([r, c, size]);
+          if (Board.isFreeTile(cell) && cell.tile.power) options.push(['power', r, c]);
+          if (Board.swapMakesMatch(state, r, c, r, c + 1)) options.push(['swap', r, c, r, c + 1]);
+          if (Board.swapMakesMatch(state, r, c, r + 1, c)) options.push(['swap', r, c, r + 1, c]);
         }
       }
       if (!options.length) break;
-      // Büyük grupları tercih eden kaba bir bot.
-      options.sort((a, b) => b[2] - a[2]);
-      const pick = options[Math.floor(Math.random() * Math.min(4, options.length))];
+      const pick = options[Math.floor(Math.random() * options.length)];
       try {
-        Game.tap(pick[0], pick[1]);
+        if (pick[0] === 'power') Game.activate(pick[1], pick[2]);
+        else Game.swap(pick[1], pick[2], pick[3], pick[4]);
         taps++;
       } catch (err) {
         console.log('  ✗ ' + level.name + ' hamlede hata: ' + err.message);

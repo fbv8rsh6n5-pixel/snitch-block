@@ -5,8 +5,16 @@ Build adımı yok: saf HTML + CSS + JavaScript, doğrudan tarayıcıda çalış�
 
 ## Oynanış
 
-- Aynı renkten **2+ bitişik** tile'a tıkla → patlar.
-- **4'lü** grup → ✨ **Snitch** power-up · **5-6** → 🚀 **Roket** · **7+** → 💣 **TNT**
+Klasik **swap match-3**: yan yana iki taşı değiştir, 3+ dizi oluşunca patlar.
+Taşı tıklayıp komşusuna tıklayarak ya da doğrudan sürükleyerek takas edebilirsin.
+**Eşleşme doğurmayan takas geri alınır ve hamle yanmaz.**
+
+- **3'lü** dizi → sadece patlar
+- **4'lü** dizi → ✨ **Snitch** power-up
+- **L / T kesişimi** → 🚀 **Roket** — yönü hangi kolun uzun olduğuna göre belirlenir,
+  yani hattı bilerek kurabilirsin (roket satırın/sütunun tamamını süpürür, boşlukların üzerinden de geçer)
+- **5+** dizi → 💣 **TNT**
+- Power-up'a tıklamak (ya da onu sürüklemek) onu patlatır ve 1 hamle harcar.
 - Snitch power-up'ı patlatınca en yakın **Snitch Block**'un boş yuvasına uçar.
 - Kutunun 4 yuvası dolunca kutu patlar ve **4 Snitch** çıkar. Bu 4 Snitch aynı hedefe iki kez gitmez;
   öncelik sırası: ayakta olan sayaçlı tehditler (Camera / Laser / Machine) → bölümün kendi öncelik
@@ -66,9 +74,31 @@ node tools/smoke-test.js
 | `src/game.js` | Hamle döngüsü, Armadillo inişi, kazanma/kaybetme |
 | `src/ui.js` · `src/main.js` | Render ve olay bağlama |
 
+## Denge (bot ölçümü)
+
+`tools/smoke-test.js` içindeki bot her bölümü rastgele geçerli takaslarla oynuyor; aşağıdaki oranlar
+power-up üretmeyi ve engele komşu eşleşmeyi tercih eden açgözlü bir botun 30 denemesinden:
+
+| Bölüm | Bot kazanma | Hedeflenen zorluk |
+|---|---|---|
+| 1 | ~28/30 | Kolay–Orta ✔ |
+| 2 | ~7/30 | Orta |
+| 3 | ~17/30 | Orta–Zor ✔ |
+| 4 | ~29/30 | Zor — **bot için fazla kolay** |
+| 5 | ~7/30 | Çok Zor ✔ |
+
+Bölüm 4 dokümandaki 31 hamleyle bota fazla rahat geliyor; §9'daki "makineyi 4 vuruşa çıkar" kolu
+denendi ama oranı değiştirmedi (makine zaten bağlayıcı kısıt değil). Gerçek kol hamle sayısı —
+bu bir tasarım kararı olduğu için dokümandaki 31 olduğu gibi bırakıldı.
+
 ## Dokümandan sapmalar
 
-- **Snitch üretimi 4'lü grup** kabul edildi (doküman §8'de açık uçlu bırakılmıştı).
+- **Snitch üretimi 4'lü dizi** kabul edildi (doküman §8'de açık uçlu bırakılmıştı).
+- **Bölüm 2'de Camera 4 yerine 3 vuruşta** düşüyor: board iki dar (3 sütunluk) üretim alanına
+  bölündüğü için 4 vuruş matematiksel olarak çıkmıyordu. Bu, dokümanın §9'da kendi önerdiği
+  dengeleme kolu; hamle bütçesi 27'de bırakıldı.
+- **Colored Bulb Box 3 yerine 2 vuruş**: dokümanın "4 Snitch = 4 kutuya birer vuruş" eşlemesi
+  ancak böyle anlamlı kalıyor, kalanı roketle kapanıyor.
 - Bölüm 3'te dokümanın `A11`/`H11` Bulb Box'ları 12. satıra taşıyordu; alt sıra kutu olarak tamamlandı.
 - Camera'nın etkisi "Snitch'lerin hedef önceliğini çalması" olarak modellendi — dokümandaki ceza
   mantığının birebir karşılığı.

@@ -1,22 +1,27 @@
-// Giriş noktası: olay bağlama ve oyun akışı.
+// Giriş noktası: takas girdisi (tıkla-tıkla ve sürükle) + oyun akışı.
 
 (function () {
+  const RULES = '3+ aynı rengi yan yana getir · 4\'lü → ✨ Snitch · L/T → 🚀 Roket · 5\'li → 💣 TNT';
+
   function startLevel(index) {
     const state = Game.start(index);
+    UI.clearSelection();
     UI.hideOverlay();
     UI.render(state);
     try { localStorage.setItem('snitch.level', String(index)); } catch (err) { /* private mode */ }
   }
 
-  function onCellClick(ev) {
-    const cellEl = ev.target.closest('.cell');
-    if (!cellEl) return;
-    const r = Number(cellEl.dataset.r);
-    const c = Number(cellEl.dataset.c);
-    const events = Game.tap(r, c);
-    if (!events) return;
+  function afterMove(result) {
+    if (!result) return;
+    if (result.invalid) {
+      UI.clearSelection();
+      UI.shake({ r: result.from[0], c: result.from[1] });
+      UI.shake({ r: result.to[0], c: result.to[1] });
+      return;
+    }
+    UI.clearSelection();
     UI.render(Game.state);
-    UI.flash(events);
+    UI.flash(result.events);
     if (Game.state.status !== 'playing') {
       setTimeout(function () {
         UI.showOverlay(
@@ -28,10 +33,72 @@
     }
   }
 
+  function cellFromEvent(ev) {
+    const el = ev.target.closest ? ev.target.closest('.cell') : null;
+    if (!el) return null;
+    return { r: Number(el.dataset.r), c: Number(el.dataset.c) };
+  }
+
+  function bindBoard(board) {
+    let drag = null;
+
+    board.addEventListener('pointerdown', function (ev) {
+      const cell = cellFromEvent(ev);
+      if (!cell) return;
+      drag = { r: cell.r, c: cell.c, x: ev.clientX, y: ev.clientY, moved: false };
+    });
+
+    board.addEventListener('pointermove', function (ev) {
+      if (!drag || drag.moved) return;
+      const dx = ev.clientX - drag.x;
+      const dy = ev.clientY - drag.y;
+      const threshold = Math.max(10, board.getBoundingClientRect().width / Number(board.style.getPropertyValue('--cols')) * 0.35);
+      if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return;
+
+      drag.moved = true;
+      let tr = drag.r, tc = drag.c;
+      if (Math.abs(dx) > Math.abs(dy)) tc += dx > 0 ? 1 : -1;
+      else tr += dy > 0 ? 1 : -1;
+      afterMove(Game.swap(drag.r, drag.c, tr, tc));
+    });
+
+    function endDrag(ev) {
+      if (!drag) return;
+      const wasMoved = drag.moved;
+      const start = drag;
+      drag = null;
+      if (wasMoved) return;
+
+      const cell = cellFromEvent(ev) || { r: start.r, c: start.c };
+      const target = Board.at(Game.state, cell.r, cell.c);
+
+      // Power-up'a tıklamak doğrudan patlatır.
+      if (Board.isFreeTile(target) && target.tile.power) {
+        afterMove(Game.activate(cell.r, cell.c));
+        return;
+      }
+
+      const sel = UI.selected;
+      if (sel && Math.abs(sel.r - cell.r) + Math.abs(sel.c - cell.c) === 1) {
+        afterMove(Game.swap(sel.r, sel.c, cell.r, cell.c));
+        return;
+      }
+      if (sel && sel.r === cell.r && sel.c === cell.c) {
+        UI.clearSelection();
+        return;
+      }
+      if (Board.isFreeTile(target)) UI.select(cell.r, cell.c);
+      else UI.clearSelection();
+    }
+
+    board.addEventListener('pointerup', endDrag);
+    board.addEventListener('pointercancel', function () { drag = null; });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     UI.init();
+    bindBoard(document.getElementById('board'));
 
-    document.getElementById('board').addEventListener('click', onCellClick);
     document.getElementById('btn-restart').addEventListener('click', function () {
       startLevel(Game.state.levelIndex);
     });
@@ -50,10 +117,10 @@
       select.classList.add('hidden');
     });
 
-    // Booster'lar bu prototipte dekoratif; tasarımdaki HUD'u eksiksiz göstermek için duruyorlar.
+    // Booster'lar bu prototipte dekoratif; kitap butonu kuralları hatırlatır.
     document.querySelectorAll('.booster').forEach(function (b) {
       b.addEventListener('click', function () {
-        UI.toast('Booster\'lar bu prototipte pasif');
+        UI.toast(b.dataset.booster === 'book' ? RULES : 'Booster\'lar bu prototipte pasif');
       });
     });
 

@@ -3,11 +3,15 @@
 const CONFIG = {
   colors: ['red', 'blue', 'green', 'yellow'],
 
-  // Grup boyutu -> üretilen power-up (doküman §8: "Snitch üretim maliyeti 4'lü eşleşme").
-  powerupThresholds: {
-    snitch: 4,
-    rocket: 5,
-    tnt: 7,
+  // Eşleşme şekli -> üretilen power-up.
+  // Doküman §8 "Snitch üretim maliyeti 4'lü eşleşme" varsayımı burada karşılanıyor.
+  //   3'lü          → sadece patlar
+  //   4'lü dizi     → ✨ Snitch
+  //   L / T kesişim → 🚀 Roket
+  //   5+ dizi       → 💣 TNT
+  matchRules: {
+    snitchLen: 4,
+    tntLen: 5,
   },
 
   // Obstacle dayanıklılıkları (power-up vuruşu cinsinden).
@@ -15,7 +19,7 @@ const CONFIG = {
     camera: 4,        // §8: 4 vuruş varsayıldı
     laser: 3,
     machine: 3,       // §8: 3 vuruş varsayıldı
-    bulbBox: 3,
+    bulbBox: 2,       // 4 Snitch = 4 kutuya birer vuruş; kalanı roketle kapanır
     curtain: 1,       // perde normal patlamayla da açılır
   },
 

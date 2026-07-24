@@ -1,20 +1,12 @@
 // Power-up üretimi ve patlatılması.
 
 const PowerUps = {
-  kindForSize(size) {
-    const t = CONFIG.powerupThresholds;
-    if (size >= t.tnt) return 'tnt';
-    if (size >= t.rocket) return 'rocket';
-    if (size >= t.snitch) return 'snitch';
-    return null;
-  },
-
-  spawn(state, r, c, kind, color) {
+  spawn(state, r, c, kind, color, dir) {
     const cell = Board.at(state, r, c);
     if (!cell || cell.type !== 'cell' || cell.ice > 0 || cell.entity) return;
     cell.tile = makeTile(color);
     cell.tile.power = kind;
-    if (kind === 'rocket') cell.tile.dir = Math.random() < 0.5 ? 'h' : 'v';
+    if (kind === 'rocket') cell.tile.dir = dir || 'h';
   },
 
   // Zincirleme patlamalarda sonsuz döngüyü engelleyen sayaç.

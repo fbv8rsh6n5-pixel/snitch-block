@@ -1,8 +1,8 @@
-// Oyun döngüsü: hamle işleme, çözümleme, Armadillo hareketi, kazanma/kaybetme.
+// Oyun döngüsü: takas (swap) hamlesi, zincirleme eşleşmeler, Armadillo hareketi,
+// kazanma/kaybetme.
 
 const Game = {
   state: null,
-  busy: false,
 
   start(levelIndex) {
     const level = LEVELS[levelIndex];
@@ -21,10 +21,8 @@ const Game = {
     };
     Obstacles.place(this.state, level);
     Board.settle(this.state);
-    // Başlangıçta hazır eşleşme olmasın diye değil, ölü board olmasın diye kontrol.
-    let guard = 0;
-    while (!Board.hasAnyMove(this.state) && guard++ < 20) Board.shuffle(this.state);
-    this.busy = false;
+    Board.removeInitialMatches(this.state);
+    this.ensurePlayable();
     return this.state;
   },
 
@@ -32,48 +30,110 @@ const Game = {
     return this.start(this.state ? this.state.levelIndex : 0);
   },
 
-  tap(r, c) {
+  ensurePlayable() {
+    let guard = 0;
+    while (!Board.hasAnyMove(this.state) && guard++ < 30) {
+      Board.shuffle(this.state);
+      Board.removeInitialMatches(this.state);
+    }
+  },
+
+  // Komşu iki tile'ı takas eder. Eşleşme doğmuyorsa takas geri alınır ve
+  // hamle harcanmaz.
+  swap(r1, c1, r2, c2) {
     const state = this.state;
-    if (!state || state.status !== 'playing' || this.busy) return null;
+    if (!state || state.status !== 'playing') return null;
+    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return null;
+
+    const a = Board.at(state, r1, c1);
+    const b = Board.at(state, r2, c2);
+    if (!Board.isFreeTile(a) || !Board.isFreeTile(b)) return null;
+
+    // Power-up'ı sürüklemek onu patlatır.
+    if (a.tile.power) return this.activate(r1, c1);
+    if (b.tile.power) return this.activate(r2, c2);
+
+    const tmp = a.tile; a.tile = b.tile; b.tile = tmp;
+
+    const matches = Board.findMatches(state);
+    if (!matches.length) {
+      const back = a.tile; a.tile = b.tile; b.tile = back;
+      return { invalid: true, events: [], from: [r1, c1], to: [r2, c2] };
+    }
+
+    const events = [{ type: 'swap', from: [r1, c1], to: [r2, c2] }];
+    state.chainDepth = 0;
+    this.consume(matches, events, [[r1, c1], [r2, c2]]);
+    state.moves -= 1;
+    this.resolve(events);
+    return { invalid: false, events };
+  },
+
+  // Bir power-up'a tıklamak onu patlatır ve 1 hamle harcar.
+  activate(r, c) {
+    const state = this.state;
+    if (!state || state.status !== 'playing') return null;
     const cell = Board.at(state, r, c);
-    if (!Board.isFreeTile(cell)) return null;
+    if (!Board.isFreeTile(cell) || !cell.tile.power) return null;
 
     const events = [];
     state.chainDepth = 0;
-
-    if (cell.tile.power) {
-      PowerUps.activate(state, r, c, events);
-    } else {
-      const group = Board.findGroup(state, r, c);
-      if (group.length < 2) return null;
-      const color = cell.tile.color;
-      for (const [gr, gc] of group) {
-        state.grid[gr][gc].tile = null;
-        events.push({ type: 'clear', r: gr, c: gc });
-      }
-      Obstacles.splash(state, group, events);
-      const power = PowerUps.kindForSize(group.length);
-      if (power) PowerUps.spawn(state, r, c, power, color);
-    }
-
+    PowerUps.activate(state, r, c, events);
     state.moves -= 1;
     this.resolve(events);
-    return events;
+    return { invalid: false, events };
   },
 
+  // Eşleşen grupları patlatır, komşu engellere hasar verir, power-up üretir.
+  consume(matches, events, preferred) {
+    const state = this.state;
+    for (const group of matches) {
+      const power = Board.powerForGroup(group);
+      let spawnAt = null;
+      if (power) {
+        const key = (p) => p[0] + ',' + p[1];
+        const inGroup = new Set(group.cells.map(key));
+        spawnAt = (preferred || []).find((p) => inGroup.has(key(p))) ||
+          group.cells[Math.floor(group.cells.length / 2)];
+      }
+
+      for (const [r, c] of group.cells) {
+        state.grid[r][c].tile = null;
+        events.push({ type: 'clear', r, c });
+      }
+      Obstacles.splash(state, group.cells, events);
+      if (power) {
+        PowerUps.spawn(state, spawnAt[0], spawnAt[1], power, null, Board.rocketDir(group));
+        events.push({ type: 'spawn', kind: power, r: spawnAt[0], c: spawnAt[1] });
+      }
+    }
+  },
+
+  // Düşme + besleme + zincirleme eşleşmeler. Zincirler ek hamle yakmaz.
   resolve(events) {
     const state = this.state;
+    let guard = 0;
+    while (guard++ < 40) {
+      Board.settle(state);
+      const matches = Board.findMatches(state);
+      if (!matches.length) break;
+      events.push({ type: 'cascade' });
+      this.consume(matches, events, []);
+    }
+
     Board.settle(state);
     this.stepArmadillo(state, events);
     Board.settle(state);
+    Board.removeInitialMatches(state);
+
     if (!Board.hasAnyMove(state)) {
-      Board.shuffle(state);
+      this.ensurePlayable();
       events.push({ type: 'shuffle' });
     }
     this.checkEnd();
   },
 
-  // Armadillo, altındaki hücre boşaldıkça E sütununda aşağı iner.
+  // Armadillo, altındaki hücre boşaldıkça sütununda aşağı iner.
   stepArmadillo(state, events) {
     const armadillos = Obstacles.alive(state, 'armadillo');
     for (const a of armadillos) {
