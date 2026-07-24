@@ -1,9 +1,42 @@
-// DOM render katmanı.
+// DOM render katmanı. Tüm sanat src/sprites.js içindeki SVG sembollerinden gelir.
+
+const ART = {
+  tile: { red: 't-red', blue: 't-blue', green: 't-green', yellow: 't-yellow', gray: 't-gray', white: 't-white' },
+  power: { rocket: 'p-rocket', tnt: 'p-tnt', snitch: 'p-snitch' },
+  entity: {
+    snitchBlock: 'o-snitchbox',
+    curtain: 'o-crate',
+    bulbBox: 'o-bulb',
+    camera: 'o-camera',
+    laser: 'o-laser',
+    machine: 'o-machine',
+    armadillo: 'o-armadillo',
+    exit: 'o-exit',
+  },
+  goal: {
+    snitchBlock: 'o-snitchbox',
+    ice: 'o-ice',
+    curtain: 'o-crate',
+    bulbBox: 'o-bulb',
+    camera: 'o-camera',
+    laser: 'o-laser',
+    machine: 'o-machine',
+    armadillo: 'o-armadillo',
+  },
+};
+
+function svgUse(id, cls) {
+  return '<svg class="' + (cls || 'art') + '" viewBox="0 0 100 100"><use href="#' + id + '"></use></svg>';
+}
 
 const UI = {
   el: {},
 
   init() {
+    const holder = document.createElement('div');
+    holder.innerHTML = SPRITE;
+    document.body.insertBefore(holder.firstElementChild, document.body.firstChild);
+
     this.el.board = document.getElementById('board');
     this.el.goals = document.getElementById('goals');
     this.el.moves = document.getElementById('moves');
@@ -15,6 +48,7 @@ const UI = {
     this.el.overlayActions = document.getElementById('overlay-actions');
     this.el.levelSelect = document.getElementById('level-select');
     this.el.levelList = document.getElementById('level-list');
+    this.el.toast = document.getElementById('toast');
   },
 
   render(state) {
@@ -27,20 +61,31 @@ const UI = {
   },
 
   renderGoals(state) {
-    const frag = document.createDocumentFragment();
+    let html = '';
     for (const key of Object.keys(state.level.goals)) {
       const need = state.level.goals[key];
       const done = Math.min(state.progress[key] || 0, need);
-      const chip = document.createElement('div');
-      chip.className = 'goal' + (done >= need ? ' done' : '');
-      chip.innerHTML =
-        '<span class="goal-icon ' + key + '"></span>' +
-        '<span class="goal-count">' + (need - done) + '</span>' +
-        '<span class="goal-label">' + GOAL_LABELS[key] + '</span>';
-      frag.appendChild(chip);
+      const left = need - done;
+      html +=
+        '<div class="goal' + (left === 0 ? ' done' : '') + '" title="' + GOAL_LABELS[key] + '">' +
+        svgUse(ART.goal[key], 'goal-art') +
+        '<span class="goal-count">' + (left === 0 ? '✓' : left) + '</span></div>';
     }
-    this.el.goals.innerHTML = '';
-    this.el.goals.appendChild(frag);
+    this.el.goals.innerHTML = html;
+  },
+
+  // Board'un düzensiz silueti: void komşusu olan kenarlara kalın çerçeve verilir.
+  edgeClasses(state, r, c) {
+    const solid = (rr, cc) => {
+      const cell = Board.at(state, rr, cc);
+      return !!cell && (cell.type === 'cell' || cell.exit);
+    };
+    let cls = '';
+    if (!solid(r - 1, c)) cls += ' e-t';
+    if (!solid(r + 1, c)) cls += ' e-b';
+    if (!solid(r, c - 1)) cls += ' e-l';
+    if (!solid(r, c + 1)) cls += ' e-r';
+    return cls;
   },
 
   renderBoard(state) {
@@ -53,31 +98,27 @@ const UI = {
       for (let c = 0; c < state.cols; c++) {
         const cell = state.grid[r][c];
         if (cell.type === 'void' && !cell.exit) continue;
-        if (cell.entity) continue;
 
         const div = document.createElement('div');
-        div.className = 'cell';
+        div.className = 'cell' + this.edgeClasses(state, r, c);
         div.style.gridRow = r + 1;
         div.style.gridColumn = c + 1;
         div.dataset.r = r;
         div.dataset.c = c;
 
-        if (cell.exit) {
-          div.classList.add('exit');
-          div.innerHTML = '<span class="glyph">⇩</span>';
-        } else if (cell.tile) {
-          const t = document.createElement('div');
-          t.className = 'tile ' + cell.tile.color + (cell.tile.power ? ' power ' + cell.tile.power : '');
-          if (cell.tile.power === 'rocket') t.dataset.dir = cell.tile.dir;
-          board.appendChild(div);
-          div.appendChild(t);
+        if (!cell.entity) {
+          if (cell.exit) {
+            div.innerHTML = svgUse('o-exit');
+          } else if (cell.tile) {
+            const sym = cell.tile.power ? ART.power[cell.tile.power] : ART.tile[cell.tile.color];
+            div.innerHTML = '<div class="tile' + (cell.tile.power ? ' power ' + cell.tile.power : '') + '">' +
+              svgUse(sym) + '</div>';
+          }
+          if (cell.ice > 0) {
+            div.innerHTML += '<div class="ice layer-' + cell.ice + '"></div>';
+          }
         }
-        if (cell.ice > 0) {
-          const ice = document.createElement('div');
-          ice.className = 'ice layer-' + cell.ice;
-          div.appendChild(ice);
-        }
-        if (!div.parentNode) board.appendChild(div);
+        board.appendChild(div);
       }
     }
 
@@ -94,48 +135,38 @@ const UI = {
     div.style.gridColumn = (e.c + 1) + ' / span ' + e.w;
     div.dataset.id = e.id;
 
+    let html = svgUse(ART.entity[e.kind]);
     if (e.kind === 'snitchBlock') {
-      const filled = e.slots.filter((s) => s !== null).length;
-      div.innerHTML =
-        '<div class="slots">' +
+      html += '<div class="slots">' +
         e.slots.map((s) => '<i class="slot' + (s ? ' filled ' + s : '') + '"></i>').join('') +
-        '</div><span class="counter">' + filled + '/4</span>';
-    } else if (e.kind === 'curtain') {
-      div.innerHTML = '<span class="glyph">🎭</span>';
-      if (e.reward) div.title = e.reward;
-    } else if (e.kind === 'bulbBox') {
-      div.innerHTML = '<span class="glyph">💡</span><span class="counter">' + e.hp + '</span>';
-      if (e.reward) div.title = e.reward;
-    } else if (e.kind === 'camera') {
-      div.innerHTML = '<span class="glyph">📷</span><span class="counter">' + e.hp + '</span>';
-    } else if (e.kind === 'laser') {
-      div.innerHTML = '<span class="glyph">🔺</span><span class="counter">' + e.hp + '</span>';
-    } else if (e.kind === 'machine') {
-      div.innerHTML = '<span class="glyph">⚙️</span><span class="counter">' + e.hp + '</span>';
-    } else if (e.kind === 'armadillo') {
-      div.innerHTML = '<span class="glyph">🦔</span>';
+        '</div><span class="counter">' + e.slots.filter((s) => s !== null).length + '/4</span>';
+    } else if (e.maxHp > 1) {
+      html += '<span class="counter">' + e.hp + '</span>';
     }
+    if (e.reward) div.title = e.reward;
+    div.innerHTML = html;
     return div;
   },
 
   flash(events) {
     if (!events) return;
-    const board = this.el.board;
+    const wrap = this.el.board.parentNode;
     for (const ev of events) {
-      if (ev.type === 'fly') {
-        const from = this.centerOf(ev.from[0], ev.from[1]);
-        const to = this.centerOf(ev.to[0], ev.to[1]);
-        if (!from || !to) continue;
-        const dot = document.createElement('div');
-        dot.className = 'snitch-fly';
-        dot.style.left = from.x + 'px';
-        dot.style.top = from.y + 'px';
-        board.parentNode.appendChild(dot);
-        requestAnimationFrame(() => {
-          dot.style.transform = 'translate(' + (to.x - from.x) + 'px,' + (to.y - from.y) + 'px)';
-        });
-        setTimeout(() => dot.remove(), CONFIG.timing.fly + 120);
-      }
+      if (ev.type !== 'fly') continue;
+      const from = this.centerOf(ev.from[0], ev.from[1]);
+      const to = this.centerOf(ev.to[0], ev.to[1]);
+      if (!from || !to) continue;
+      const dot = document.createElement('div');
+      dot.className = 'snitch-fly';
+      dot.innerHTML = svgUse('p-snitch', 'fly-art');
+      dot.style.left = from.x + 'px';
+      dot.style.top = from.y + 'px';
+      wrap.appendChild(dot);
+      requestAnimationFrame(() => {
+        dot.style.transform = 'translate(' + (to.x - from.x) + 'px,' + (to.y - from.y) + 'px) scale(.6)';
+        dot.style.opacity = '.15';
+      });
+      setTimeout(() => dot.remove(), CONFIG.timing.fly + 160);
     }
   },
 
@@ -143,12 +174,20 @@ const UI = {
     const board = this.el.board;
     const rect = board.getBoundingClientRect();
     const wrapRect = board.parentNode.getBoundingClientRect();
-    const cw = rect.width / Number(board.style.getPropertyValue('--cols'));
-    const ch = rect.height / Number(board.style.getPropertyValue('--rows'));
+    const cols = Number(board.style.getPropertyValue('--cols'));
+    const rows = Number(board.style.getPropertyValue('--rows'));
     return {
-      x: rect.left - wrapRect.left + (c + 0.5) * cw,
-      y: rect.top - wrapRect.top + (r + 0.5) * ch,
+      x: rect.left - wrapRect.left + (c + 0.5) * (rect.width / cols),
+      y: rect.top - wrapRect.top + (r + 0.5) * (rect.height / rows),
     };
+  },
+
+  toast(text) {
+    const el = this.el.toast;
+    el.textContent = text;
+    el.classList.remove('hidden');
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => el.classList.add('hidden'), 1600);
   },
 
   showOverlay(state, onNext, onRetry) {
@@ -161,13 +200,13 @@ const UI = {
 
     if (won && state.levelIndex < LEVELS.length - 1) {
       const next = document.createElement('button');
-      next.className = 'hud-btn primary';
+      next.className = 'btn primary';
       next.textContent = 'Sonraki bölüm';
       next.onclick = onNext;
       this.el.overlayActions.appendChild(next);
     }
     const retry = document.createElement('button');
-    retry.className = 'hud-btn';
+    retry.className = 'btn';
     retry.textContent = won ? 'Tekrar oyna' : 'Yeniden dene';
     retry.onclick = onRetry;
     this.el.overlayActions.appendChild(retry);
@@ -185,8 +224,9 @@ const UI = {
       const b = document.createElement('button');
       b.className = 'level-row';
       b.innerHTML =
-        '<strong>' + lv.name + '</strong><span>' + lv.subtitle + '</span>' +
-        '<em>' + lv.difficulty + ' · ' + lv.moves + ' hamle</em>';
+        '<span class="level-no">' + lv.id + '</span>' +
+        '<span class="level-meta"><strong>' + lv.subtitle + '</strong>' +
+        '<em>' + lv.difficulty + ' · ' + lv.moves + ' hamle</em></span>';
       b.onclick = () => onPick(i);
       this.el.levelList.appendChild(b);
     });

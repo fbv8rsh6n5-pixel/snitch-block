@@ -27,6 +27,14 @@ kameraya/lazere gider, asıl açman gereken cep kapalı kalır.
 | 4 | Merkezdeki Makine | Zincirleme sıra kurma | 2/4 + 1/4 | 31 | Zor |
 | 5 | Armadillo'yu En Sona Bırak | Tüm sistemin senkronu | 3/4 | 34 | Çok Zor |
 
+## Görünüm
+
+Sualtı sahnesi, Hamle/Hedef panelleri, karakter madalyonu, mor çerçeveli düzensiz board ve booster
+barı — hepsi tek bir inline SVG sprite'ından (`src/sprites.js`) üretiliyor. Harici görsel, font ya da
+CDN isteği yok; dosya sistemi üzerinden de, Vercel'de de birebir aynı görünür.
+
+Alt bardaki 4 booster bu prototipte **dekoratif**: tasarımın HUD'unu eksiksiz göstermek için duruyorlar.
+
 ## Yerelde çalıştırma
 
 `index.html` dosyasına çift tıklamak yeterli. Sunucuyla çalıştırmak istersen:
@@ -34,6 +42,7 @@ kameraya/lazere gider, asıl açman gereken cep kapalı kalır.
 ```bash
 python3 -m http.server 8000
 # tarayıcıda: http://localhost:8000
+# doğrudan bir bölüm: http://localhost:8000/?bolum=4
 ```
 
 ## Duman testi

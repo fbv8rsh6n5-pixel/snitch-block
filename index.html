@@ -8,31 +8,62 @@
   <link rel="stylesheet" href="styles/style.css" />
 </head>
 <body>
+  <div id="scene" aria-hidden="true">
+    <div class="ray r1"></div><div class="ray r2"></div><div class="ray r3"></div>
+    <div class="pillar p1"></div><div class="pillar p2"></div>
+    <div class="bubbles">
+      <i style="--x:8%;--d:11s;--s:9px"></i><i style="--x:22%;--d:14s;--s:6px"></i>
+      <i style="--x:37%;--d:9s;--s:12px"></i><i style="--x:58%;--d:13s;--s:7px"></i>
+      <i style="--x:74%;--d:10s;--s:10px"></i><i style="--x:90%;--d:16s;--s:5px"></i>
+    </div>
+    <div class="floor"></div>
+  </div>
+
   <div id="app">
     <header id="hud">
-      <button id="btn-levels" class="hud-btn" type="button">Bölümler</button>
-      <div id="level-title">
-        <span id="level-name">Bölüm 1</span>
-        <span id="level-sub">Snitch Eğitimi</span>
+      <div class="pill moves">
+        <span class="pill-label">Hamle</span>
+        <div class="pill-body"><span id="moves">24</span></div>
       </div>
-      <div id="moves-box">
-        <span id="moves">24</span>
-        <small>hamle</small>
+      <div class="pill goals">
+        <span class="pill-label">Hedef</span>
+        <div class="pill-body" id="goals"></div>
       </div>
+      <button id="mascot-badge" type="button" title="Bölümler">
+        <svg viewBox="0 0 100 100"><use href="#mascot"></use></svg>
+      </button>
     </header>
 
-    <section id="goals"></section>
+    <div id="ribbon">
+      <span id="level-name">Bölüm 1</span>
+      <span id="level-sub">Snitch Eğitimi</span>
+      <button id="btn-restart" type="button" title="Yeniden başlat">⟲</button>
+    </div>
 
     <main id="board-wrap">
       <div id="board"></div>
-      <div id="fx"></div>
     </main>
 
-    <footer id="footer">
-      <button id="btn-restart" class="hud-btn" type="button">Yeniden başlat</button>
-      <p id="hint">4'lü grup → Snitch · 5-6 → Roket · 7+ → TNT</p>
+    <footer id="boosters">
+      <button class="booster" data-booster="hammer" type="button">
+        <svg viewBox="0 0 100 100"><use href="#b-hammer"></use></svg><span class="badge">22</span>
+      </button>
+      <button class="booster" data-booster="rocket" type="button">
+        <svg viewBox="0 0 100 100"><use href="#b-rocket"></use></svg><span class="badge">16</span>
+      </button>
+      <button class="booster" data-booster="cannon" type="button">
+        <svg viewBox="0 0 100 100"><use href="#b-cannon"></use></svg><span class="badge">16</span>
+      </button>
+      <button class="booster" data-booster="book" type="button">
+        <svg viewBox="0 0 100 100"><use href="#b-book"></use></svg><span class="badge">17</span>
+      </button>
+      <button id="btn-levels" class="gear" type="button" title="Bölümler">
+        <svg viewBox="0 0 100 100"><use href="#b-gear"></use></svg>
+      </button>
     </footer>
   </div>
+
+  <div id="toast" class="hidden"></div>
 
   <div id="overlay" class="hidden">
     <div id="overlay-card">
@@ -46,10 +77,11 @@
     <div id="level-select-card">
       <h2>Bölüm Seç</h2>
       <div id="level-list"></div>
-      <button id="btn-close-levels" class="hud-btn" type="button">Kapat</button>
+      <button id="btn-close-levels" class="btn" type="button">Kapat</button>
     </div>
   </div>
 
+  <script src="src/sprites.js"></script>
   <script src="src/config.js"></script>
   <script src="src/levels.js"></script>
   <script src="src/board.js"></script>
