@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Snitch Block — 5 Bölüm</title>
+  <meta name="description" content="Snitch Block mekaniğinin 5 bölümlük tasarımının oynanabilir prototipi." />
+  <link rel="stylesheet" href="styles/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <button id="btn-levels" class="hud-btn" type="button">Bölümler</button>
+      <div id="level-title">
+        <span id="level-name">Bölüm 1</span>
+        <span id="level-sub">Snitch Eğitimi</span>
+      </div>
+      <div id="moves-box">
+        <span id="moves">24</span>
+        <small>hamle</small>
+      </div>
+    </header>
+
+    <section id="goals"></section>
+
+    <main id="board-wrap">
+      <div id="board"></div>
+      <div id="fx"></div>
+    </main>
+
+    <footer id="footer">
+      <button id="btn-restart" class="hud-btn" type="button">Yeniden başlat</button>
+      <p id="hint">4'lü grup → Snitch · 5-6 → Roket · 7+ → TNT</p>
+    </footer>
+  </div>
+
+  <div id="overlay" class="hidden">
+    <div id="overlay-card">
+      <h2 id="overlay-title">Bölüm tamam!</h2>
+      <p id="overlay-text"></p>
+      <div id="overlay-actions"></div>
+    </div>
+  </div>
+
+  <div id="level-select" class="hidden">
+    <div id="level-select-card">
+      <h2>Bölüm Seç</h2>
+      <div id="level-list"></div>
+      <button id="btn-close-levels" class="hud-btn" type="button">Kapat</button>
+    </div>
+  </div>
+
+  <script src="src/config.js"></script>
+  <script src="src/levels.js"></script>
+  <script src="src/board.js"></script>
+  <script src="src/obstacles.js"></script>
+  <script src="src/powerups.js"></script>
+  <script src="src/snitch.js"></script>
+  <script src="src/game.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
