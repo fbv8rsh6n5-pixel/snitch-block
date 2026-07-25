@@ -6,7 +6,7 @@
   function startLevel(index) {
     const state = Game.start(index);
     UI.clearSelection();
-    UI.lastPos = null;
+    UI.lastTiles = null;
     UI.hideOverlay();
     UI.render(state);
     try { localStorage.setItem('snitch.level', String(index)); } catch (err) { /* private mode */ }
@@ -28,16 +28,16 @@
   // görünmesin.
   function stepLoop() {
     const events = [];
-    if (Game.settleStep(events)) {
+    if (Game.matchStep(events)) {     // patlama
       UI.render(Game.state);
       UI.flash(events);
-      setTimeout(stepLoop, 210);
+      setTimeout(stepLoop, 220);
       return;
     }
-    if (Game.matchStep(events)) {
+    if (Game.settleStep(events)) {    // düşme + besleme
       UI.render(Game.state);
       UI.flash(events);
-      setTimeout(stepLoop, 190);
+      setTimeout(stepLoop, 240);
       return;
     }
     Game.finishMove(events);
@@ -49,15 +49,16 @@
   function afterMove(result) {
     if (!result) return;
     if (result.invalid) {
-      UI.clearSelection();
-      UI.shake({ r: result.from[0], c: result.from[1] });
-      UI.shake({ r: result.to[0], c: result.to[1] });
+      UI.bounceSwap(
+        { r: result.from[0], c: result.from[1] },
+        { r: result.to[0], c: result.to[1] }
+      );
       return;
     }
     UI.clearSelection();
-    UI.render(Game.state);   // patlama karesi: eşleşen taşlar boşaldı
+    UI.render(Game.state);   // takas karesi: iki taş yer değiştirerek kayar
     UI.flash(result.events);
-    setTimeout(stepLoop, 150);
+    setTimeout(stepLoop, 170);
   }
 
   function cellFromEvent(ev) {
@@ -80,7 +81,8 @@
       if (!drag || drag.moved) return;
       const dx = ev.clientX - drag.x;
       const dy = ev.clientY - drag.y;
-      const threshold = Math.max(10, board.getBoundingClientRect().width / Number(board.style.getPropertyValue('--cols')) * 0.35);
+      const cellW = board.getBoundingClientRect().width / Number(board.style.getPropertyValue('--cols'));
+      const threshold = Math.max(8, cellW * 0.25);
       if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return;
 
       drag.moved = true;

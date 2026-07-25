@@ -147,12 +147,10 @@ const Board = {
     return null;
   },
 
-  // Roket, eşleşmeye **dik** yönde ateş eder (çizgili şeker kuralı):
-  // dikey dizi → yatay roket, yatay dizi → dikey roket.
-  // Dar (3 sütunluk) üretim alanlarında yatay hat kurmanın tek yolu bu; yön
-  // rastgele olmadığı için oyuncu kamerayı/lazeri vuracak hattı seçebiliyor.
+  // Roket eşleşmeyle **aynı** yöne ateş eder: yatay dizi → yatay roket.
+  // (Match Villains / Royal Match kuralı.)
   rocketDir(group) {
-    return group.maxV >= group.maxH ? 'h' : 'v';
+    return group.maxH >= group.maxV ? 'h' : 'v';
   },
 
   // İki komşu tile'ın yerini değiştirmek eşleşme doğuruyor mu?

@@ -32,7 +32,7 @@ function svgUse(id, cls) {
 const UI = {
   el: {},
   selected: null,
-  lastPos: null,   // taş id -> [r, c] (bir önceki kare)
+  lastTiles: null,   // taş id -> {r, c, color, power, dir} (bir önceki kare)
 
   select(r, c) {
     this.selected = { r, c };
@@ -53,14 +53,21 @@ const UI = {
     if (el) el.classList.add('selected');
   },
 
-  // Eşleşme doğurmayan takasta taşı sallar.
-  shake(pos) {
-    if (!pos || !this.el.board) return;
-    const el = this.el.board.querySelector('.cell[data-r="' + pos.r + '"][data-c="' + pos.c + '"] .tile');
-    if (!el) return;
-    el.classList.remove('shake');
-    void el.offsetWidth;
-    el.classList.add('shake');
+  // Eşleşme doğurmayan takas: iki taş birbirine doğru gidip geri döner.
+  bounceSwap(from, to) {
+    const board = this.el.board;
+    if (!board) return;
+    for (const [a, b] of [[from, to], [to, from]]) {
+      const cellEl = board.querySelector('.cell[data-r="' + a.r + '"][data-c="' + a.c + '"]');
+      const tile = cellEl && cellEl.querySelector('.tile');
+      if (!tile) continue;
+      cellEl.style.setProperty('--dx', b.c - a.c);
+      cellEl.style.setProperty('--dy', b.r - a.r);
+      tile.classList.remove('bounce');
+      void tile.offsetWidth;
+      tile.classList.add('bounce');
+      setTimeout(() => tile.classList.remove('bounce'), 380);
+    }
   },
 
   init() {
@@ -125,10 +132,10 @@ const UI = {
     board.style.setProperty('--rows', state.rows);
     board.innerHTML = '';
 
-    // Her taşın bir önceki karedeki yeri: yalnızca yeri değişen taşlar
+    // Her taşın bir önceki karedeki hâli: yalnızca yeri değişen taşlar
     // animasyonla kayar, duran taşlar hiç oynamaz. Board'un topluca
     // yenilenmiş gibi görünmesini engelleyen kısım burası.
-    const nextPos = new Map();
+    const nextTiles = new Map();
 
     for (let r = 0; r < state.rows; r++) {
       for (let c = 0; c < state.cols; c++) {
@@ -136,7 +143,7 @@ const UI = {
         if (cell.type === 'void' && !cell.exit) continue;
 
         const div = document.createElement('div');
-        div.className = 'cell' + this.edgeClasses(state, r, c);
+        div.className = 'cell' + ((r + c) % 2 ? ' odd' : '') + this.edgeClasses(state, r, c);
         div.style.gridRow = r + 1;
         div.style.gridColumn = c + 1;
         div.dataset.r = r;
@@ -148,11 +155,13 @@ const UI = {
           } else if (cell.tile) {
             const sym = cell.tile.power ? ART.power[cell.tile.power] : ART.tile[cell.tile.color];
             const dir = cell.tile.dir ? ' data-dir="' + cell.tile.dir + '"' : '';
-            nextPos.set(cell.tile.id, [r, c]);
+            nextTiles.set(cell.tile.id, {
+              r, c, color: cell.tile.color, power: cell.tile.power, dir: cell.tile.dir,
+            });
 
-            const prev = this.lastPos ? this.lastPos.get(cell.tile.id) : null;
-            let dy = prev ? prev[0] - r : -(r + 1); // yeni taş board'un üstünden gelir
-            let dx = prev ? prev[1] - c : 0;
+            const prev = this.lastTiles ? this.lastTiles.get(cell.tile.id) : null;
+            let dy = prev ? prev.r - r : -(r + 1); // yeni taş board'un üstünden gelir
+            let dx = prev ? prev.c - c : 0;
             let anim = '';
             if (dx || dy) {
               const dur = Math.min(0.16 + Math.abs(dy) * 0.045, 0.42).toFixed(2);
@@ -176,8 +185,29 @@ const UI = {
       if (!e.alive || e.kind === 'exit') continue;
       board.appendChild(this.entityEl(e));
     }
-    this.lastPos = nextPos;
+    this.spawnPops(board, state, nextTiles);
+    this.lastTiles = nextTiles;
     this.paintSelection();
+  },
+
+  // Bir önceki karede var olup şimdi olmayan taşlar = patlayanlar.
+  // Yerlerinde kısa bir patlama animasyonu bırakıyoruz.
+  spawnPops(board, state, nextTiles) {
+    if (!this.lastTiles) return;
+    this.lastTiles.forEach((prev, id) => {
+      if (nextTiles.has(id)) return;
+      const cell = Board.at(state, prev.r, prev.c);
+      if (!cell || cell.type === 'void') return;
+
+      const pop = document.createElement('div');
+      pop.className = 'pop';
+      pop.style.gridRow = prev.r + 1;
+      pop.style.gridColumn = prev.c + 1;
+      const sym = prev.power ? ART.power[prev.power] : ART.tile[prev.color];
+      pop.innerHTML = '<span class="pop-ring"></span>' + svgUse(sym, 'art pop-art');
+      board.appendChild(pop);
+      setTimeout(() => pop.remove(), 300);
+    });
   },
 
   entityEl(e) {

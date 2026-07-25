@@ -46,11 +46,14 @@ const LEVELS = [
     lesson: 'Önce tehdidi sustur',
     moves: 27,
     difficulty: 'Orta',
+    // Dokümandaki üretim alanları 3 sütundu; yatay roket 4'lü dizi istediği için
+    // kamerayı vurmak imkânsız kalıyordu. Alanlar 4 sütuna çıkarıldı, kamera cebi
+    // tek sütuna indi — "iki ayrı üretim alanı + ortada kamera cebi" kurgusu aynı.
     layout: [
-      'ooo...ooo',
-      'ooo.K.ooo',
-      'ooo...ooo',
-      'ooo...ooo',
+      'oooo.oooo',
+      'ooooKoooo',
+      'oooo.oooo',
+      'oooo.oooo',
       'oo#####oo',
       '.o#####o.',
       '.o#SS##o.',
@@ -66,9 +69,6 @@ const LEVELS = [
       { kind: 'bulbBox', r: 9, c: 6, w: 2, h: 2, reward: '4 sarı' },
     ],
     goals: { camera: 1, snitchBlock: 1, ice: 28 },
-    // §9 dengeleme kolu: board iki dar (3 sütunluk) üretim alanına bölündüğü için
-    // Camera 4 yerine 3 vuruşta düşüyor; hamle bütçesi dokümandaki gibi 27 kalıyor.
-    hp: { camera: 3 },
     snitchPriority: [
       { r: 9, c: 1 }, { r: 9, c: 6 }, { r: 8, c: 1 }, { r: 9, c: 4 },
     ],

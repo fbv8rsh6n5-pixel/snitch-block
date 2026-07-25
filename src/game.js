@@ -73,10 +73,10 @@ const Game = {
       return { invalid: true, events: [], from: [r1, c1], to: [r2, c2] };
     }
 
-    const events = [{ type: 'swap', from: [r1, c1], to: [r2, c2] }];
-    state.chainDepth = 0;
-    this.consume(matches, events, [[r1, c1], [r2, c2]]);
-    return this.spend(events);
+    // Patlatmayı bir sonraki kareye erteliyoruz: önce takas kayarak çizilsin,
+    // taşlar sonra patlasın. Match Villains'teki his bu sıradan geliyor.
+    state.pendingPreferred = [[r1, c1], [r2, c2]];
+    return this.spend([{ type: 'swap', from: [r1, c1], to: [r2, c2] }]);
   },
 
   // Bir power-up'a tıklamak onu patlatır ve 1 hamle harcar.
@@ -140,12 +140,16 @@ const Game = {
     return moved || armadilloMoved;
   },
 
-  // Oluşan yeni eşleşmeleri patlatır. Zincirler ek hamle yakmaz.
+  // Oluşan eşleşmeleri patlatır. Zincirler ek hamle yakmaz.
   matchStep(events) {
-    const matches = Board.findMatches(this.state);
+    const state = this.state;
+    const matches = Board.findMatches(state);
     if (!matches.length) return false;
-    events.push({ type: 'cascade' });
-    this.consume(matches, events, []);
+    // İlk patlamada power-up, oyuncunun oynadığı hücrede doğar.
+    const preferred = state.pendingPreferred || [];
+    state.pendingPreferred = null;
+    events.push({ type: preferred.length ? 'match' : 'cascade' });
+    this.consume(matches, events, preferred);
     return true;
   },
 
