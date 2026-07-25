@@ -487,6 +487,32 @@ html, body {
 .booster:active, .gear:active { transform: translateY(3px); box-shadow: 0 1px 0 #235710; }
 .booster svg, .gear svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 1px rgba(0,0,0,.35)); }
 
+.booster.armed {
+  border-color: #ffe08a;
+  box-shadow: 0 0 0 3px rgba(255, 224, 138, .85), 0 4px 0 #235710;
+  animation: armed-pulse 1s ease-in-out infinite;
+}
+@keyframes armed-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255, 224, 138, .85), 0 4px 0 #235710; }
+  50%      { box-shadow: 0 0 0 6px rgba(255, 224, 138, .45), 0 4px 0 #235710; }
+}
+.booster.empty { filter: grayscale(.85) brightness(.75); }
+
+/* Booster kuruluyken board nişan modunda */
+#board.aiming .cell { cursor: crosshair; }
+#board.aiming .tile { animation: none; }
+
+/* İpucu işareti */
+.cell.hint {
+  box-shadow: inset 0 0 0 3px #ffe08a, inset 0 0 16px rgba(255, 224, 138, .7);
+  animation: hint-pulse .9s ease-in-out infinite;
+  z-index: 2;
+}
+@keyframes hint-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 3px #ffe08a, inset 0 0 10px rgba(255, 224, 138, .5); }
+  50%      { box-shadow: inset 0 0 0 4px #fff, inset 0 0 22px rgba(255, 224, 138, .9); }
+}
+
 .booster .badge {
   position: absolute;
   right: -6px;

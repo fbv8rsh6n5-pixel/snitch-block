@@ -53,6 +53,30 @@ const UI = {
     if (el) el.classList.add('selected');
   },
 
+  // İpucu: geçerli bir takas bulup iki hücreyi işaretler.
+  showHint(state) {
+    const board = this.el.board;
+    if (!board) return null;
+    board.querySelectorAll('.cell.hint').forEach((el) => el.classList.remove('hint'));
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        let pair = null;
+        if (Board.swapMakesMatch(state, r, c, r, c + 1)) pair = [[r, c], [r, c + 1]];
+        else if (Board.swapMakesMatch(state, r, c, r + 1, c)) pair = [[r, c], [r + 1, c]];
+        if (!pair) continue;
+        for (const [hr, hc] of pair) {
+          const el = board.querySelector('.cell[data-r="' + hr + '"][data-c="' + hc + '"]');
+          if (el) el.classList.add('hint');
+        }
+        setTimeout(() => {
+          board.querySelectorAll('.cell.hint').forEach((el) => el.classList.remove('hint'));
+        }, 2400);
+        return pair;
+      }
+    }
+    return null;
+  },
+
   // Eşleşme doğurmayan takas: iki taş birbirine doğru gidip geri döner.
   bounceSwap(from, to) {
     const board = this.el.board;

@@ -18,8 +18,8 @@ Taşı tıklayıp komşusuna tıklayarak ya da doğrudan sürükleyerek takas ed
 | **L / T kesişimi** | 💣 **Bomba** | 2 hücre yarıçap, hücre başına 2 hasar — küçük alan, yüksek hasar |
 | **5'li dizi** | 🌈 **Renk temizleyici** | board'daki o rengin tamamı — en etkili olan |
 
-Roket eşleşmeye **dik** ateş eder (dikey dizi → yatay roket). Yön rastgele değil, bu yüzden
-kamerayı veya lazeri vuracak hattı bilerek kurabilirsin. Roket boşlukların üzerinden de geçer.
+Roket eşleşmeyle **aynı** yöne ateş eder (yatay dizi → yatay roket) ve boşlukların üzerinden de
+geçer. Yön rastgele değil, bu yüzden kamerayı veya lazeri vuracak hattı bilerek kurabilirsin.
 
 Power-up'a tıklamak (ya da onu sürüklemek) patlatır ve 1 hamle harcar. Renk temizleyiciyi normal bir
 taşla takas edersen o taşın rengini hedefler.
@@ -69,7 +69,17 @@ Sualtı sahnesi, Hamle/Hedef panelleri, karakter madalyonu, mor çerçeveli düz
 barı — hepsi tek bir inline SVG sprite'ından (`src/sprites.js`) üretiliyor. Harici görsel, font ya da
 CDN isteği yok; dosya sistemi üzerinden de, Vercel'de de birebir aynı görünür.
 
-Alt bardaki 4 booster bu prototipte **dekoratif**: tasarımın HUD'unu eksiksiz göstermek için duruyorlar.
+## Booster'lar
+
+Alt bardaki dördü de çalışıyor ve **hamle harcamıyor** (Match Villains'te de harcamıyorlar).
+Butona basınca booster kurulur, sonra board'da hedefe dokunursun:
+
+| Booster | Etki |
+|---|---|
+| 🔨 Çekiç | Dokunduğun tek hücreyi kırar (taş, buz ya da engele 1 vuruş) |
+| 🚀 Roket | Seçtiğin taşın yerine roket koyup ateşler |
+| 💣 Bomba | Seçtiğin taşın yerine bomba koyup patlatır |
+| 📖 İpucu | Geçerli bir takası board üzerinde işaretler |
 
 ## Yerelde çalıştırma
 
@@ -132,6 +142,12 @@ Hamle sayıları tasarım kararı olduğu için dokümandaki değerler olduğu g
   dengeleme kolu; hamle bütçesi 27'de bırakıldı.
 - **Colored Bulb Box 3 yerine 2 vuruş**: dokümanın "4 Snitch = 4 kutuya birer vuruş" eşlemesi
   ancak böyle anlamlı kalıyor, kalanı roketle kapanıyor.
+- **Bölüm 1 ve 2'nin board'ları büyütüldü.** Dokümandaki 8x9 / dar layout'lar referans oyunun
+  bölümlerine göre seyrek kalıyordu; ikisi de 9x11'e çıkarıldı, buz kütlesi kalınlaştı, siluete
+  basamak verildi, Bölüm 1'in perdeleri 1x2 yerine 2x2 oldu. Buz hedefi yeni layout'a göre
+  yeniden sayıldı (B1: 20 → 24). Bölüm 3, 4 ve 5 zaten bu yoğunlukta olduğu için dokunulmadı.
+- **Bölüm 2'nin üretim alanları 3 yerine 4 sütun.** Roket eşleşmeyle aynı yöne ateş ettiği için
+  yatay roket 4'lü dizi istiyor; 3 sütunluk alanda kamerayı vurmak imkânsızdı.
 - Bölüm 3'te dokümanın `A11`/`H11` Bulb Box'ları 12. satıra taşıyordu; alt sıra kutu olarak tamamlandı.
 - Camera'nın etkisi "Snitch'lerin hedef önceliğini çalması" olarak modellendi — dokümandaki ceza
   mantığının birebir karşılığı.

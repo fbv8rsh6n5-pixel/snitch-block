@@ -92,6 +92,36 @@ const Game = {
     return this.spend(events);
   },
 
+  // Booster'lar hamle harcamaz (Match Villains'te de harcamıyor).
+  // Dönüş null ise booster o hücreye uygulanamaz.
+  useBooster(kind, r, c) {
+    const state = this.state;
+    if (!state || state.status !== 'playing' || this.busy) return null;
+    const cell = Board.at(state, r, c);
+    if (!cell || cell.type === 'void') return null;
+
+    const events = [];
+    state.chainDepth = 0;
+
+    if (kind === 'hammer') {
+      // Tek hücre: taşı kırar ya da engele 1 vuruş verir.
+      if (!cell.tile && !cell.ice && !cell.entity) return null;
+      PowerUps.blast(state, function () {
+        Obstacles.hitCell(state, r, c, events, 1);
+      });
+    } else if (kind === 'rocket' || kind === 'bomb') {
+      // Seçilen boş tile hücresine power-up koyup patlatır.
+      if (!Board.isFreeTile(cell) || cell.tile.power) return null;
+      PowerUps.spawn(state, r, c, kind, cell.tile.color, 'h');
+      PowerUps.activate(state, r, c, events);
+    } else {
+      return null;
+    }
+
+    this.busy = true;
+    return { invalid: false, events };
+  },
+
   // Hamleyi düşer ve çözümleme adımlarını başlatır. Adımları UI sürer
   // (settleStep / matchStep / finishMove), böylece düşme ve zincirler görünür.
   spend(events) {

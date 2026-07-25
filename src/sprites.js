@@ -10,89 +10,130 @@ const SPRITE = `
   </linearGradient>
 </defs>
 
-<!-- ===== Taşlar ===== -->
+<!-- ===== Taşlar =====
+     Hepsinde aynı reçete: zemin gölgesi → koyu kontur + gövde gradyanı →
+     üstte spekülar parlama → altta ambiyans gölgesi. Hacim buradan geliyor. -->
 
 <symbol id="t-red" viewBox="0 0 100 100">
-  <radialGradient id="gApple" cx="34%" cy="28%" r="78%">
-    <stop offset="0" stop-color="#ff9b9b"/><stop offset="45%" stop-color="#ef2f47"/><stop offset="100%" stop-color="#9d0f26"/>
+  <radialGradient id="gApple" cx="35%" cy="24%" r="74%">
+    <stop offset="0" stop-color="#ffb3b3"/><stop offset="34%" stop-color="#f73b52"/>
+    <stop offset="80%" stop-color="#c4142f"/><stop offset="100%" stop-color="#8a0a20"/>
   </radialGradient>
-  <path d="M50 20c3-8 9-11 15-11-1 7-5 11-11 13z" fill="#3faa4a"/>
-  <rect x="47" y="14" width="6" height="16" rx="3" fill="#7a4420"/>
-  <path d="M50 26c16 0 28 13 28 30s-13 32-28 32S22 73 22 56s12-30 28-30z" fill="url(#gApple)"/>
-  <ellipse cx="37" cy="45" rx="10" ry="7" fill="#fff" opacity=".55" transform="rotate(-28 37 45)"/>
+  <ellipse cx="50" cy="89" rx="25" ry="5.5" fill="#1b0a38" opacity=".3"/>
+  <path d="M52 24c4-10 13-14 22-13-1 10-8 16-18 18z" fill="#3caa4f" stroke="#22124a" stroke-width="3.4" stroke-linejoin="round"/>
+  <rect x="46" y="11" width="7.5" height="20" rx="3.7" fill="#7d4a22" stroke="#22124a" stroke-width="3.2"/>
+  <path d="M50 28c17.5 0 30 13 30 29.5S67 87 50 87 20 74 20 57.5 32.5 28 50 28z" fill="url(#gApple)" stroke="#22124a" stroke-width="3.6"/>
+  <ellipse cx="62" cy="72" rx="13" ry="10" fill="#5d0417" opacity=".32"/>
+  <ellipse cx="38" cy="45" rx="11.5" ry="8" fill="#fff" opacity=".62" transform="rotate(-32 38 45)"/>
+  <circle cx="30" cy="58" r="3" fill="#fff" opacity=".4"/>
 </symbol>
 
 <symbol id="t-blue" viewBox="0 0 100 100">
-  <linearGradient id="gCan" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#8fd4ff"/><stop offset="45%" stop-color="#2f8fe8"/><stop offset="100%" stop-color="#12558f"/>
+  <linearGradient id="gCan" x1="18%" y1="8%" x2="86%" y2="96%">
+    <stop offset="0" stop-color="#a9e2ff"/><stop offset="35%" stop-color="#3d98ea"/>
+    <stop offset="78%" stop-color="#1a63aa"/><stop offset="100%" stop-color="#0d4176"/>
   </linearGradient>
-  <rect x="24" y="24" width="52" height="58" rx="14" fill="url(#gCan)"/>
-  <rect x="42" y="14" width="18" height="14" rx="5" fill="#2b7cc9"/>
-  <rect x="32" y="32" width="20" height="26" rx="8" fill="#fff" opacity=".38"/>
-  <rect x="30" y="66" width="40" height="7" rx="3.5" fill="#0d4677" opacity=".55"/>
+  <ellipse cx="50" cy="89" rx="25" ry="5.5" fill="#1b0a38" opacity=".3"/>
+  <rect x="39" y="12" width="22" height="17" rx="7" fill="#2b74bd" stroke="#22124a" stroke-width="3.2"/>
+  <rect x="21" y="25" width="58" height="60" rx="17" fill="url(#gCan)" stroke="#22124a" stroke-width="3.6"/>
+  <rect x="30" y="34" width="17" height="27" rx="8.5" fill="#fff" opacity=".5"/>
+  <rect x="28" y="68" width="44" height="8" rx="4" fill="#0a3a68" opacity=".5"/>
+  <rect x="56" y="36" width="7" height="20" rx="3.5" fill="#fff" opacity=".22"/>
 </symbol>
 
 <symbol id="t-green" viewBox="0 0 100 100">
-  <linearGradient id="gPot" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#9df3b6"/><stop offset="45%" stop-color="#33bd63"/><stop offset="100%" stop-color="#127038"/>
+  <linearGradient id="gPot" x1="20%" y1="10%" x2="84%" y2="94%">
+    <stop offset="0" stop-color="#b6f7c8"/><stop offset="34%" stop-color="#41c96e"/>
+    <stop offset="78%" stop-color="#14833f"/><stop offset="100%" stop-color="#0a5527"/>
   </linearGradient>
-  <path d="M38 20h24v14c12 6 18 16 18 28 0 14-12 22-30 22S20 76 20 62c0-12 6-22 18-28z" fill="url(#gPot)"/>
-  <rect x="34" y="14" width="32" height="10" rx="5" fill="#2aa455"/>
-  <ellipse cx="38" cy="50" rx="8" ry="12" fill="#fff" opacity=".4" transform="rotate(-15 38 50)"/>
+  <ellipse cx="50" cy="89" rx="25" ry="5.5" fill="#1b0a38" opacity=".3"/>
+  <rect x="40" y="10" width="20" height="12" rx="5" fill="#8a5a2c" stroke="#22124a" stroke-width="3.2"/>
+  <path d="M42 21h16v11c13 6 20 17 20 29 0 15-13 25-28 25S22 76 22 61c0-12 7-23 20-29z" fill="url(#gPot)" stroke="#22124a" stroke-width="3.6" stroke-linejoin="round"/>
+  <ellipse cx="37" cy="52" rx="8" ry="13" fill="#fff" opacity=".45" transform="rotate(-16 37 52)"/>
+  <ellipse cx="60" cy="72" rx="12" ry="8" fill="#063d1c" opacity=".35"/>
 </symbol>
 
 <symbol id="t-yellow" viewBox="0 0 100 100">
   <linearGradient id="gGem" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#ffe89a"/><stop offset="45%" stop-color="#ffc02e"/><stop offset="100%" stop-color="#c07a05"/>
+    <stop offset="0" stop-color="#fff2b8"/><stop offset="38%" stop-color="#ffc62e"/>
+    <stop offset="82%" stop-color="#d68c05"/><stop offset="100%" stop-color="#9c6202"/>
   </linearGradient>
-  <path d="M50 16l32 23-12 38H30L18 39z" fill="url(#gGem)"/>
-  <path d="M50 16l32 23-12 38H50z" fill="#000" opacity=".08"/>
-  <path d="M50 28l18 13-7 21H39l-7-21z" fill="#fff" opacity=".28"/>
+  <ellipse cx="50" cy="89" rx="25" ry="5.5" fill="#1b0a38" opacity=".3"/>
+  <path d="M50 13l33 24-12.5 41h-41L17 37z" fill="url(#gGem)" stroke="#22124a" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M50 13l33 24-12.5 41H50z" fill="#000" opacity=".1"/>
+  <path d="M50 26l19 14-7.5 24h-23L31 40z" fill="#fff" opacity=".3"/>
+  <path d="M50 13l-9 15h18z" fill="#fff" opacity=".55"/>
 </symbol>
 
 <symbol id="t-gray" viewBox="0 0 100 100">
-  <linearGradient id="gGray" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#e7ecf7"/><stop offset="100%" stop-color="#8d97b3"/>
-  </linearGradient>
-  <circle cx="50" cy="52" r="30" fill="url(#gGray)"/>
-  <ellipse cx="40" cy="42" rx="10" ry="7" fill="#fff" opacity=".6"/>
+  <radialGradient id="gGray" cx="36%" cy="26%" r="74%">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="45%" stop-color="#c6cee2"/>
+    <stop offset="100%" stop-color="#79839f"/>
+  </radialGradient>
+  <ellipse cx="50" cy="89" rx="24" ry="5" fill="#1b0a38" opacity=".3"/>
+  <circle cx="50" cy="54" r="31" fill="url(#gGray)" stroke="#22124a" stroke-width="3.6"/>
+  <ellipse cx="39" cy="42" rx="11" ry="8" fill="#fff" opacity=".75" transform="rotate(-30 39 42)"/>
 </symbol>
 
 <symbol id="t-white" viewBox="0 0 100 100">
-  <linearGradient id="gWhite" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#fff"/><stop offset="100%" stop-color="#c9d3ea"/>
-  </linearGradient>
-  <circle cx="50" cy="52" r="30" fill="url(#gWhite)"/>
-  <ellipse cx="40" cy="42" rx="10" ry="7" fill="#fff" opacity=".85"/>
+  <radialGradient id="gWhite" cx="36%" cy="26%" r="74%">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="60%" stop-color="#eef2ff"/>
+    <stop offset="100%" stop-color="#b6c1dd"/>
+  </radialGradient>
+  <ellipse cx="50" cy="89" rx="24" ry="5" fill="#1b0a38" opacity=".3"/>
+  <circle cx="50" cy="54" r="31" fill="url(#gWhite)" stroke="#22124a" stroke-width="3.6"/>
+  <ellipse cx="39" cy="42" rx="11" ry="8" fill="#fff" opacity=".9" transform="rotate(-30 39 42)"/>
 </symbol>
 
 <!-- ===== Power-up'lar ===== -->
 
 <symbol id="p-rocket" viewBox="0 0 100 100">
-  <linearGradient id="gDrum" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#f4f7ff"/><stop offset="50%" stop-color="#c3ccE3"/><stop offset="100%" stop-color="#7c88ab"/>
+  <linearGradient id="gDrumBody" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="45%" stop-color="#d3dcf2"/>
+    <stop offset="100%" stop-color="#7e8aad"/>
   </linearGradient>
-  <rect x="16" y="30" width="68" height="42" rx="12" fill="url(#gDrum)"/>
-  <rect x="26" y="30" width="48" height="42" fill="#e23b52"/>
-  <rect x="26" y="30" width="16" height="42" fill="#fff" opacity=".85"/>
-  <rect x="58" y="30" width="16" height="42" fill="#fff" opacity=".85"/>
-  <rect x="16" y="30" width="10" height="42" rx="5" fill="#9aa5c4"/>
-  <rect x="74" y="30" width="10" height="42" rx="5" fill="#9aa5c4"/>
-  <rect x="20" y="34" width="60" height="8" rx="4" fill="#fff" opacity=".45"/>
+  <ellipse cx="50" cy="86" rx="28" ry="5" fill="#1b0a38" opacity=".3"/>
+  <rect x="12" y="28" width="76" height="44" rx="14" fill="url(#gDrumBody)" stroke="#22124a" stroke-width="3.6"/>
+  <path d="M30 28h40v44H30z" fill="#e5384f"/>
+  <path d="M30 28h11v44H30zm18 0h11v44H48z" fill="#fff" opacity=".9"/>
+  <rect x="12" y="28" width="76" height="44" rx="14" fill="none" stroke="#22124a" stroke-width="3.6"/>
+  <path d="M20 34h60" stroke="#fff" stroke-width="6" opacity=".45" stroke-linecap="round"/>
+  <path d="M64 42l12 8-12 8" fill="none" stroke="#22124a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 42L24 50l12 8" fill="none" stroke="#22124a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
+
+<symbol id="p-bomb" viewBox="0 0 100 100">
+  <radialGradient id="gBomb" cx="34%" cy="26%" r="76%">
+    <stop offset="0" stop-color="#d4b6ff"/><stop offset="38%" stop-color="#8a55e0"/>
+    <stop offset="82%" stop-color="#4a219c"/><stop offset="100%" stop-color="#2c1069"/>
+  </radialGradient>
+  <ellipse cx="50" cy="89" rx="26" ry="5" fill="#1b0a38" opacity=".3"/>
+  <path d="M52 28c1-10 9-13 12-21" fill="none" stroke="#ffd66b" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="65" cy="8" r="7" fill="#fff36b" stroke="#e8a11d" stroke-width="2.5"/>
+  <circle cx="50" cy="56" r="31" fill="url(#gBomb)" stroke="#22124a" stroke-width="3.6"/>
+  <path d="M19.5 51h61a31 31 0 0 1-2.2 13h-56.6a31 31 0 0 1-2.2-13z" fill="#ffb636" stroke="#22124a" stroke-width="2.6"/>
+  <path d="M33 51h6.5v13H33zm14.5 0H54v13h-6.5zm14.5 0h6.5v13H62z" fill="#fff" opacity=".85"/>
+  <ellipse cx="38" cy="42" rx="10" ry="7" fill="#fff" opacity=".5" transform="rotate(-28 38 42)"/>
 </symbol>
 
 <symbol id="p-color" viewBox="0 0 100 100">
-  <radialGradient id="gDisco" cx="35%" cy="28%" r="80%">
-    <stop offset="0" stop-color="#ffffff"/><stop offset="60%" stop-color="#cfd8ee"/><stop offset="100%" stop-color="#6a76a0"/>
+  <radialGradient id="gBallShade" cx="35%" cy="26%" r="78%">
+    <stop offset="0" stop-color="#fff" stop-opacity=".85"/>
+    <stop offset="55%" stop-color="#fff" stop-opacity=".08"/>
+    <stop offset="100%" stop-color="#1a0b3c" stop-opacity=".5"/>
   </radialGradient>
-  <circle cx="50" cy="50" r="36" fill="url(#gDisco)"/>
-  <path d="M50 14a36 36 0 0 0-30 16h60a36 36 0 0 0-30-16z" fill="#ffd451"/>
-  <path d="M14 50a36 36 0 0 0 8 22h56a36 36 0 0 0 8-22z" fill="#47a8ff" opacity=".9"/>
-  <path d="M22 72a36 36 0 0 0 56 0z" fill="#4fd18b"/>
-  <path d="M20 30h60a36 36 0 0 1 4 20H16a36 36 0 0 1 4-20z" fill="#ff5b6e" opacity=".9"/>
-  <circle cx="50" cy="50" r="36" fill="none" stroke="#fff" stroke-width="4"/>
-  <path d="M50 14v72M14 50h72" stroke="#fff" stroke-width="2.5" opacity=".7"/>
-  <ellipse cx="36" cy="32" rx="10" ry="7" fill="#fff" opacity=".75" transform="rotate(-25 36 32)"/>
+  <clipPath id="clipBall"><circle cx="50" cy="52" r="32"/></clipPath>
+  <ellipse cx="50" cy="89" rx="26" ry="5" fill="#1b0a38" opacity=".3"/>
+  <g clip-path="url(#clipBall)">
+    <rect x="18" y="20" width="64" height="17" fill="#ffd451"/>
+    <rect x="18" y="37" width="64" height="17" fill="#ff5b6e"/>
+    <rect x="18" y="54" width="64" height="17" fill="#47a8ff"/>
+    <rect x="18" y="71" width="64" height="17" fill="#4fd18b"/>
+    <path d="M50 20v68M30 22l40 60M70 22L30 82" stroke="#fff" stroke-width="3" opacity=".55"/>
+  </g>
+  <circle cx="50" cy="52" r="32" fill="url(#gBallShade)"/>
+  <circle cx="50" cy="52" r="32" fill="none" stroke="#22124a" stroke-width="3.6"/>
+  <ellipse cx="38" cy="38" rx="10" ry="7" fill="#fff" opacity=".8" transform="rotate(-28 38 38)"/>
 </symbol>
 
 <!-- Kutudan çıkan Snitch (uçuş efekti) -->
@@ -100,19 +141,6 @@ const SPRITE = `
   <circle cx="50" cy="50" r="24" fill="#fff36b"/>
   <circle cx="50" cy="50" r="14" fill="#fff"/>
   <path d="M50 4l8 26 26 8-26 8-8 26-8-26-26-8 26-8z" fill="#ffc23d" opacity=".95"/>
-</symbol>
-
-<symbol id="p-bomb" viewBox="0 0 100 100">
-  <radialGradient id="gBomb" cx="35%" cy="30%" r="80%">
-    <stop offset="0" stop-color="#c7a6ff"/><stop offset="45%" stop-color="#7d4fd6"/><stop offset="100%" stop-color="#3c1d7a"/>
-  </radialGradient>
-  <circle cx="50" cy="56" r="30" fill="url(#gBomb)"/>
-  <path d="M22 50h56a30 30 0 0 1-2 12H24a30 30 0 0 1-2-12z" fill="#ffb636"/>
-  <path d="M34 50h6v12h-6zm14 0h6v12h-6zm14 0h6v12h-6z" fill="#fff" opacity=".8"/>
-  <ellipse cx="38" cy="42" rx="9" ry="6" fill="#fff" opacity=".45" transform="rotate(-25 38 42)"/>
-  <path d="M50 26c2-8 10-8 12-16" stroke="#ffd66b" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <circle cx="63" cy="9" r="6" fill="#fff36b"/>
-  <circle cx="63" cy="9" r="3" fill="#fff"/>
 </symbol>
 
 <!-- ===== Obstacle'lar ===== -->

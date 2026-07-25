@@ -3,6 +3,63 @@
 (function () {
   const RULES = '3+ aynı rengi yan yana getir · 4\'lü → 🚀 Roket · L/T → 💣 Bomba · 5\'li → 🌈 Renk temizleyici';
 
+  // ---- Booster barı -------------------------------------------------------
+  // Çekiç / roket / bomba bir hücreye uygulanır, ipucu geçerli bir hamleyi
+  // işaret eder. Hiçbiri hamle harcamaz.
+  const Boosters = {
+    armed: null,
+    counts: { hammer: 22, rocket: 16, bomb: 16, hint: 17 },
+    hints: {
+      hammer: 'Çekiç: kırmak istediğin hücreye dokun',
+      rocket: 'Roket: roketi bırakacağın taşa dokun',
+      bomb: 'Bomba: bombayı bırakacağın taşa dokun',
+    },
+
+    init() {
+      const self = this;
+      document.querySelectorAll('.booster').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          self.toggle(btn.dataset.booster);
+        });
+      });
+      this.paint();
+    },
+
+    toggle(kind) {
+      if (Game.busy) return;
+      if (kind === 'hint') {
+        if (this.counts.hint <= 0) { UI.toast('İpucu kalmadı'); return; }
+        const move = UI.showHint(Game.state);
+        UI.toast(move ? RULES : 'Geçerli hamle yok, board karışacak');
+        if (move) { this.counts.hint -= 1; this.paint(); }
+        return;
+      }
+      if (this.counts[kind] <= 0) { UI.toast('Bu booster bitti'); return; }
+      this.armed = this.armed === kind ? null : kind;
+      UI.clearSelection();
+      if (this.armed) UI.toast(this.hints[kind]);
+      this.paint();
+    },
+
+    consume(kind) {
+      this.counts[kind] = Math.max(0, this.counts[kind] - 1);
+      this.armed = null;
+      this.paint();
+    },
+
+    paint() {
+      const self = this;
+      document.querySelectorAll('.booster').forEach(function (btn) {
+        const kind = btn.dataset.booster;
+        btn.classList.toggle('armed', self.armed === kind);
+        btn.classList.toggle('empty', self.counts[kind] <= 0);
+        const badge = btn.querySelector('.badge');
+        if (badge) badge.textContent = self.counts[kind];
+      });
+      document.getElementById('board').classList.toggle('aiming', !!this.armed);
+    },
+  };
+
   function startLevel(index) {
     const state = Game.start(index);
     UI.clearSelection();
@@ -100,6 +157,16 @@
       if (wasMoved) return;
 
       const cell = cellFromEvent(ev) || { r: start.r, c: start.c };
+
+      // Kurulu bir booster varsa dokunulan hücreye uygulanır.
+      if (Boosters.armed) {
+        const kind = Boosters.armed;
+        const res = Game.useBooster(kind, cell.r, cell.c);
+        if (!res) { UI.toast('Bu hücrede kullanılamaz'); return; }
+        Boosters.consume(kind);
+        afterMove(res);
+        return;
+      }
       const target = Board.at(Game.state, cell.r, cell.c);
 
       // Power-up'a tıklamak doğrudan patlatır.
@@ -147,12 +214,7 @@
       select.classList.add('hidden');
     });
 
-    // Booster'lar bu prototipte dekoratif; kitap butonu kuralları hatırlatır.
-    document.querySelectorAll('.booster').forEach(function (b) {
-      b.addEventListener('click', function () {
-        UI.toast(b.dataset.booster === 'book' ? RULES : 'Booster\'lar bu prototipte pasif');
-      });
-    });
+    Boosters.init();
 
     // ?bolum=3 ile doğrudan bir bölümü açmak için (test ve paylaşım kolaylığı).
     const param = Number(new URLSearchParams(location.search).get('bolum'));
