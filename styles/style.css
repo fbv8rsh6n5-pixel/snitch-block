@@ -261,6 +261,7 @@ html, body {
   height: min(100%, calc((96vw - 20px) * var(--rows) / var(--cols)));
   aspect-ratio: var(--cols) / var(--rows);
   max-width: 100%;
+  overflow: hidden;              /* üstten düşen taşlar board dışında görünmesin */
   filter: drop-shadow(0 8px 14px rgba(0, 20, 40, .45));
   touch-action: manipulation;
   user-select: none;
@@ -287,14 +288,16 @@ html, body {
   inset: 3%;
   cursor: pointer;
   transition: transform .09s ease;
-  animation: drop .16s ease-out;
 }
 .tile:active { transform: scale(.88); }
 .tile .art { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
 
-@keyframes drop {
-  from { transform: translateY(-16%) scale(.94); opacity: .4; }
-  to   { transform: none; opacity: 1; }
+/* Yeri değişen taşlar eski konumlarından kayarak gelir; yerinde duran taşlar
+   hiç oynamaz. --dx / --dy hücre cinsinden mesafe. */
+.tile.fall { animation: fall-in var(--dur, .2s) cubic-bezier(.22, .6, .35, 1); }
+@keyframes fall-in {
+  from { transform: translate(calc(var(--dx, 0) * 106%), calc(var(--dy, 0) * 106%)); }
+  to   { transform: translate(0, 0); }
 }
 
 /* Seçili taş ve geçersiz takas geri bildirimi */
@@ -313,10 +316,11 @@ html, body {
 
 .tile.power .art { filter: drop-shadow(0 0 6px rgba(255, 224, 130, .9)) drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
 .tile.rocket[data-dir="v"] .art { transform: rotate(90deg); }
-.tile.snitch { animation: bob 1.2s ease-in-out infinite; }
-@keyframes bob {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-6%) scale(1.05); }
+/* Renk temizleyici sürekli döner: board'daki en güçlü parça belli olsun. */
+.tile.color .art { animation: spin 3.2s linear infinite; }
+@keyframes spin {
+  from { transform: rotateY(0deg); }
+  to   { transform: rotateY(360deg); }
 }
 
 .cell > .art { position: absolute; inset: 8%; width: 84%; height: 84%; }

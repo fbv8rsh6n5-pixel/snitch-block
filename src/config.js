@@ -4,15 +4,19 @@ const CONFIG = {
   colors: ['red', 'blue', 'green', 'yellow'],
 
   // Eşleşme şekli -> üretilen power-up.
-  // Doküman §8 "Snitch üretim maliyeti 4'lü eşleşme" varsayımı burada karşılanıyor.
   //   3'lü          → sadece patlar
-  //   4'lü dizi     → ✨ Snitch
-  //   L / T kesişim → 🚀 Roket
-  //   5+ dizi       → 💣 TNT
+  //   4'lü dizi     → 🚀 Roket   (uzun hat, orta hasar)
+  //   L / T kesişim → 💣 Bomba   (küçük yarıçap, yüksek hasar)
+  //   5'li dizi     → 🌈 Renk temizleyici (board'daki tek rengin tamamı)
   matchRules: {
-    snitchLen: 4,
-    tntLen: 5,
+    rocketLen: 4,
+    colorLen: 5,
   },
+
+  rocketDamage: 1,
+  bombRadius: 2,
+  bombDamage: 2,
+  colorDamage: 1,
 
   // Obstacle dayanıklılıkları (power-up vuruşu cinsinden).
   hp: {
@@ -23,7 +27,7 @@ const CONFIG = {
     curtain: 1,       // perde normal patlamayla da açılır
   },
 
-  // Snitch Block patlayınca kaç Snitch çıkar.
+  // Snitch Block patlayınca kaç Snitch çıkar / kutunun kaç yuvası var.
   snitchesPerBlock: 4,
 
   // Animasyon süreleri (ms).
@@ -34,5 +38,4 @@ const CONFIG = {
     chain: 60,
   },
 
-  tntRadius: 2,
 };

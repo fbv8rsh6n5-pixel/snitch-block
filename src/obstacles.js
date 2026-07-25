@@ -58,8 +58,11 @@ const Obstacles = {
     return state.entities.filter((e) => e.alive && e.kind === kind);
   },
 
-  // Normal patlamanın komşulara etkisi: buz ve perde.
-  splash(state, cells, events) {
+  // Patlamanın komşulara etkisi. Normal eşleşmede yalnızca buz ve perde etkilenir;
+  // opts.entities ile (renk temizleyici gibi güçlü etkiler) diğer engeller de vurulur.
+  splash(state, cells, events, opts) {
+    const damage = (opts && opts.damage) || 1;
+    const hitEntities = !!(opts && opts.entities);
     const touched = new Set();
     for (const [r, c] of cells) {
       for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -73,7 +76,8 @@ const Obstacles = {
           this.chipIce(state, nr, nc, events);
         } else if (cell.entity) {
           const e = this.byId(state, cell.entity);
-          if (e && e.alive && e.kind === 'curtain') this.hit(state, e, 1, events);
+          if (!e || !e.alive) continue;
+          if (e.kind === 'curtain' || hitEntities) this.hit(state, e, damage, events);
         }
       }
     }
@@ -92,14 +96,14 @@ const Obstacles = {
     }
   },
 
-  // Power-up vuruşu: her şeye 1 hasar.
-  hitCell(state, r, c, events) {
+  // Power-up vuruşunun tek bir hücreye etkisi.
+  hitCell(state, r, c, events, damage) {
     const cell = Board.at(state, r, c);
     if (!cell || cell.type === 'void') return;
     if (cell.ice > 0) { this.chipIce(state, r, c, events); return; }
     if (cell.entity) {
       const e = this.byId(state, cell.entity);
-      if (e && e.alive && e.kind !== 'armadillo') this.hit(state, e, 1, events);
+      if (e && e.alive && e.kind !== 'armadillo') this.hit(state, e, damage || 1, events);
       return;
     }
     if (cell.tile) {
@@ -111,8 +115,20 @@ const Obstacles = {
 
   hit(state, entity, amount, events) {
     if (!entity.alive) return;
-    if (entity.kind === 'snitchBlock') return; // sadece Snitch power-up doldurur
     if (entity.kind === 'exit' || entity.kind === 'armadillo') return;
+
+    // Aynı patlama bir obstacle'ı yalnızca bir kez vurur.
+    if (state.blastHit) {
+      if (state.blastHit.has(entity.id)) return;
+      state.blastHit.add(entity.id);
+    }
+
+    // Snitch Block hasar almaz: içine giren power-up bir yuvasını doldurur.
+    if (entity.kind === 'snitchBlock') {
+      Snitch.fillSlot(state, entity, events);
+      return;
+    }
+
     entity.hp -= amount;
     events.push({ type: 'hit', id: entity.id });
     if (entity.hp <= 0) this.destroy(state, entity, events);

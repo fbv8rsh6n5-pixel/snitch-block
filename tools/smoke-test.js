@@ -49,8 +49,10 @@ for (let i = 0; i < LEVELS.length; i++) {
       if (!options.length) break;
       const pick = options[Math.floor(Math.random() * options.length)];
       try {
-        if (pick[0] === 'power') Game.activate(pick[1], pick[2]);
-        else Game.swap(pick[1], pick[2], pick[3], pick[4]);
+        const res = pick[0] === 'power'
+          ? Game.activate(pick[1], pick[2])
+          : Game.swap(pick[1], pick[2], pick[3], pick[4]);
+        if (res && !res.invalid) Game.resolveAll(res.events);
         taps++;
       } catch (err) {
         console.log('  ✗ ' + level.name + ' hamlede hata: ' + err.message);

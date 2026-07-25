@@ -2,34 +2,7 @@
 // patlayınca çıkan 4 Snitch'in hedef seçimi (doküman §0 ve her bölümün §8'i).
 
 const Snitch = {
-  // Oyuncunun patlattığı tek Snitch power-up'ı.
-  launch(state, r, c, events) {
-    const block = this.nearestOpenBlock(state, r, c);
-    if (block) {
-      events.push({ type: 'fly', from: [r, c], to: [block.r, block.c], target: 'block' });
-      this.fillSlot(state, block, events);
-      return;
-    }
-    // Doldurulacak kutu kalmadıysa Snitch normal bir hedefe gider.
-    const targets = this.pickTargets(state, 1, new Set());
-    if (targets.length) {
-      events.push({ type: 'fly', from: [r, c], to: [targets[0].r, targets[0].c], target: 'obstacle' });
-      this.applyHit(state, targets[0], events);
-    }
-  },
-
-  nearestOpenBlock(state, r, c) {
-    let best = null;
-    let bestDist = Infinity;
-    for (const e of state.entities) {
-      if (!e.alive || e.kind !== 'snitchBlock') continue;
-      if (!e.slots.some((s) => s === null)) continue;
-      const d = Math.abs(e.r - r) + Math.abs(e.c - c);
-      if (d < bestDist) { bestDist = d; best = e; }
-    }
-    return best;
-  },
-
+  // Kutunun içine bir power-up girdiğinde bir yuvası dolar.
   fillSlot(state, block, events) {
     const idx = block.slots.indexOf(null);
     if (idx < 0) return;
@@ -120,11 +93,14 @@ const Snitch = {
     return list;
   },
 
+  // Her Snitch kendi başına bir vuruş sayılır, bu yüzden ayrı bir patlama kapsamı alır.
   applyHit(state, target, events) {
-    if (target.kind === 'entity') {
-      Obstacles.hit(state, target.entity, 1, events);
-    } else {
-      Obstacles.chipIce(state, target.r, target.c, events);
-    }
+    PowerUps.blast(state, function () {
+      if (target.kind === 'entity') {
+        Obstacles.hit(state, target.entity, 1, events);
+      } else {
+        Obstacles.chipIce(state, target.r, target.c, events);
+      }
+    });
   },
 };

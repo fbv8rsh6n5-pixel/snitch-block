@@ -9,21 +9,49 @@ Klasik **swap match-3**: yan yana iki taşı değiştir, 3+ dizi oluşunca patla
 Taşı tıklayıp komşusuna tıklayarak ya da doğrudan sürükleyerek takas edebilirsin.
 **Eşleşme doğurmayan takas geri alınır ve hamle yanmaz.**
 
-- **3'lü** dizi → sadece patlar
-- **4'lü** dizi → ✨ **Snitch** power-up
-- **L / T kesişimi** → 🚀 **Roket** — yönü hangi kolun uzun olduğuna göre belirlenir,
-  yani hattı bilerek kurabilirsin (roket satırın/sütunun tamamını süpürür, boşlukların üzerinden de geçer)
-- **5+** dizi → 💣 **TNT**
-- Power-up'a tıklamak (ya da onu sürüklemek) onu patlatır ve 1 hamle harcar.
-- Snitch power-up'ı patlatınca en yakın **Snitch Block**'un boş yuvasına uçar.
-- Kutunun 4 yuvası dolunca kutu patlar ve **4 Snitch** çıkar. Bu 4 Snitch aynı hedefe iki kez gitmez;
+### Power-up'lar
+
+| Eşleşme | Power-up | Etki |
+|---|---|---|
+| 3'lü dizi | — | sadece patlar |
+| **4'lü dizi** | 🚀 **Roket** | satırın/sütunun tamamı, hücre başına 1 hasar — uzun hat, orta hasar |
+| **L / T kesişimi** | 💣 **Bomba** | 2 hücre yarıçap, hücre başına 2 hasar — küçük alan, yüksek hasar |
+| **5'li dizi** | 🌈 **Renk temizleyici** | board'daki o rengin tamamı — en etkili olan |
+
+Roket eşleşmeye **dik** ateş eder (dikey dizi → yatay roket). Yön rastgele değil, bu yüzden
+kamerayı veya lazeri vuracak hattı bilerek kurabilirsin. Roket boşlukların üzerinden de geçer.
+
+Power-up'a tıklamak (ya da onu sürüklemek) patlatır ve 1 hamle harcar. Renk temizleyiciyi normal bir
+taşla takas edersen o taşın rengini hedefler.
+
+**Bir patlama, bir obstacle'a kaç hücresinden değerse değsin 1 vuruş sayılır** — dokümandaki
+"kamera 4 power-up vuruşu" gibi sayılar böylece birebir karşılanıyor.
+
+### Kombolar
+
+İki power-up'ı yan yana takas edersen birleşirler ve etki belirgin şekilde büyür:
+
+| Kombo | Etki |
+|---|---|
+| 🚀 + 🚀 | artı: satır **ve** sütun birlikte |
+| 💣 + 🚀 | üç satır + üç sütun |
+| 💣 + 💣 | çok daha geniş yarıçap, yüksek hasar |
+| 🌈 + 🚀 | o rengin tamamı gider, her biri kendi satırını süpürür |
+| 🌈 + 💣 | o rengin tamamı yüksek hasarla, üstüne alan patlamaları |
+| 🌈 + 🌈 | board'un tamamı |
+### Snitch Block
+
+- Kutunun içine giren **her power-up bir yuvasını doldurur** (bir patlama en fazla 1 yuva).
+  Yani "4 power-up üret, dördünü de kutuya gönder" — dokümanın §5'teki çözüm sırası birebir bu.
+- 4 yuva dolunca kutu patlar ve **4 Snitch** çıkar. Bu 4 Snitch aynı hedefe iki kez gitmez;
   öncelik sırası: ayakta olan sayaçlı tehditler (Camera / Laser / Machine) → bölümün kendi öncelik
   listesi → en yakın buz.
 - Buz ve perde normal patlamaların komşu hasarıyla açılır; Camera, Laser, Bulb Box ve Machine
   yalnızca power-up vuruşu yer.
 
-Bu yüzden bölümlerin dersi **zamanlama**: kutuyu erken tamamlarsan çıkan 4 Snitch hâlâ ayakta olan
-kameraya/lazere gider, asıl açman gereken cep kapalı kalır.
+Bölümlerin dersi bu yüzden **zamanlama**: kutuyu erken doldurursan çıkan 4 Snitch hâlâ ayakta olan
+kameraya/lazere gider, asıl açman gereken cep kapalı kalır. Roket kutunun üzerinden geçerken de
+yuva dolduğu için kazayla erken tamamlama riski gerçek — dokümanın Bölüm 3'te anlattığı tuzak.
 
 ## Bölümler
 
@@ -81,19 +109,24 @@ power-up üretmeyi ve engele komşu eşleşmeyi tercih eden açgözlü bir botun
 
 | Bölüm | Bot kazanma | Hedeflenen zorluk |
 |---|---|---|
-| 1 | ~28/30 | Kolay–Orta ✔ |
-| 2 | ~7/30 | Orta |
-| 3 | ~17/30 | Orta–Zor ✔ |
-| 4 | ~29/30 | Zor — **bot için fazla kolay** |
-| 5 | ~7/30 | Çok Zor ✔ |
+| 1 | 30/30 | Kolay–Orta ✔ |
+| 2 | 3/30 | Orta — **bot için en zoru** |
+| 3 | 8/30 | Orta–Zor ✔ |
+| 4 | 25/30 | Zor — **bot için fazla kolay** |
+| 5 | 25/30 | Çok Zor — **bot için fazla kolay** |
 
-Bölüm 4 dokümandaki 31 hamleyle bota fazla rahat geliyor; §9'daki "makineyi 4 vuruşa çıkar" kolu
-denendi ama oranı değiştirmedi (makine zaten bağlayıcı kısıt değil). Gerçek kol hamle sayısı —
-bu bir tasarım kararı olduğu için dokümandaki 31 olduğu gibi bırakıldı.
+Beş bölümün de her hedefi ulaşılabilir (bot en az bir kez hepsini ayrı ayrı kapattı), yani
+tasarımda çıkmaz yok. Ama zorluk sırası dokümandakiyle birebir örtüşmüyor: bot 2 ve 3'te
+zorlanıyor, 4 ve 5'te rahat ediyor. Bot gerçek bir oyuncu değil — power-up üretmeyi tercih eden
+açgözlü bir sezgisel — yine de hamle bütçelerinin gözden geçirilmesi gereken yer burası.
+Hamle sayıları tasarım kararı olduğu için dokümandaki değerler olduğu gibi bırakıldı.
 
 ## Dokümandan sapmalar
 
-- **Snitch üretimi 4'lü dizi** kabul edildi (doküman §8'de açık uçlu bırakılmıştı).
+- **Snitch power-up'ı ayrı bir tür değil**: kutunun yuvasını içine giren herhangi bir power-up
+  dolduruyor. Doküman §8 "Snitch üretim maliyeti 4'lü eşleşme varsayıldı" diyerek bunu açık
+  bırakmıştı; standart match-3 power-up seti (roket / bomba / renk) kullanıldığı için kutuyu
+  doldurmak "4 power-up vuruşu"na denk geliyor — dokümanın kendi diliyle aynı ölçü.
 - **Bölüm 2'de Camera 4 yerine 3 vuruşta** düşüyor: board iki dar (3 sütunluk) üretim alanına
   bölündüğü için 4 vuruş matematiksel olarak çıkmıyordu. Bu, dokümanın §9'da kendi önerdiği
   dengeleme kolu; hamle bütçesi 27'de bırakıldı.

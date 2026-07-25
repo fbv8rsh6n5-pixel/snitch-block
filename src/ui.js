@@ -2,7 +2,7 @@
 
 const ART = {
   tile: { red: 't-red', blue: 't-blue', green: 't-green', yellow: 't-yellow', gray: 't-gray', white: 't-white' },
-  power: { rocket: 'p-rocket', tnt: 'p-tnt', snitch: 'p-snitch' },
+  power: { rocket: 'p-rocket', bomb: 'p-bomb', color: 'p-color' },
   entity: {
     snitchBlock: 'o-snitchbox',
     curtain: 'o-crate',
@@ -32,6 +32,7 @@ function svgUse(id, cls) {
 const UI = {
   el: {},
   selected: null,
+  lastPos: null,   // taş id -> [r, c] (bir önceki kare)
 
   select(r, c) {
     this.selected = { r, c };
@@ -124,6 +125,11 @@ const UI = {
     board.style.setProperty('--rows', state.rows);
     board.innerHTML = '';
 
+    // Her taşın bir önceki karedeki yeri: yalnızca yeri değişen taşlar
+    // animasyonla kayar, duran taşlar hiç oynamaz. Board'un topluca
+    // yenilenmiş gibi görünmesini engelleyen kısım burası.
+    const nextPos = new Map();
+
     for (let r = 0; r < state.rows; r++) {
       for (let c = 0; c < state.cols; c++) {
         const cell = state.grid[r][c];
@@ -142,7 +148,20 @@ const UI = {
           } else if (cell.tile) {
             const sym = cell.tile.power ? ART.power[cell.tile.power] : ART.tile[cell.tile.color];
             const dir = cell.tile.dir ? ' data-dir="' + cell.tile.dir + '"' : '';
-            div.innerHTML = '<div class="tile' + (cell.tile.power ? ' power ' + cell.tile.power : '') + '"' + dir + '>' +
+            nextPos.set(cell.tile.id, [r, c]);
+
+            const prev = this.lastPos ? this.lastPos.get(cell.tile.id) : null;
+            let dy = prev ? prev[0] - r : -(r + 1); // yeni taş board'un üstünden gelir
+            let dx = prev ? prev[1] - c : 0;
+            let anim = '';
+            if (dx || dy) {
+              const dur = Math.min(0.16 + Math.abs(dy) * 0.045, 0.42).toFixed(2);
+              anim = ' fall';
+              div.style.setProperty('--dx', dx);
+              div.style.setProperty('--dy', dy);
+              div.style.setProperty('--dur', dur + 's');
+            }
+            div.innerHTML = '<div class="tile' + anim + (cell.tile.power ? ' power ' + cell.tile.power : '') + '"' + dir + '>' +
               svgUse(sym) + '</div>';
           }
           if (cell.ice > 0) {
@@ -157,6 +176,7 @@ const UI = {
       if (!e.alive || e.kind === 'exit') continue;
       board.appendChild(this.entityEl(e));
     }
+    this.lastPos = nextPos;
     this.paintSelection();
   },
 
@@ -190,7 +210,7 @@ const UI = {
       if (!from || !to) continue;
       const dot = document.createElement('div');
       dot.className = 'snitch-fly';
-      dot.innerHTML = svgUse('p-snitch', 'fly-art');
+      dot.innerHTML = svgUse('fx-snitch', 'fly-art');
       dot.style.left = from.x + 'px';
       dot.style.top = from.y + 'px';
       wrap.appendChild(dot);

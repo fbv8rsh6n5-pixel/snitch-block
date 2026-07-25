@@ -141,16 +141,18 @@ const Board = {
 
   powerForGroup(group) {
     const rules = CONFIG.matchRules;
-    if (group.maxH >= rules.tntLen || group.maxV >= rules.tntLen) return 'tnt';
-    if (group.maxH >= 3 && group.maxV >= 3) return 'rocket';
-    if (group.maxH >= rules.snitchLen || group.maxV >= rules.snitchLen) return 'snitch';
+    if (group.maxH >= rules.colorLen || group.maxV >= rules.colorLen) return 'color';
+    if (group.maxH >= 3 && group.maxV >= 3) return 'bomb';
+    if (group.maxH >= rules.rocketLen || group.maxV >= rules.rocketLen) return 'rocket';
     return null;
   },
 
-  // Roketin yönü rastgele değil: hangi kol daha uzunsa roket o yöne ateş eder.
-  // Oyuncu böylece kamerayı/lazeri vuracak hattı bilerek kurabilir.
+  // Roket, eşleşmeye **dik** yönde ateş eder (çizgili şeker kuralı):
+  // dikey dizi → yatay roket, yatay dizi → dikey roket.
+  // Dar (3 sütunluk) üretim alanlarında yatay hat kurmanın tek yolu bu; yön
+  // rastgele olmadığı için oyuncu kamerayı/lazeri vuracak hattı seçebiliyor.
   rocketDir(group) {
-    return group.maxH >= group.maxV ? 'h' : 'v';
+    return group.maxV >= group.maxH ? 'h' : 'v';
   },
 
   // İki komşu tile'ın yerini değiştirmek eşleşme doğuruyor mu?
@@ -244,14 +246,19 @@ const Board = {
     return spawned;
   },
 
+  // Board durana kadar düşür + besle. Herhangi bir şey kıpırdadıysa true döner
+  // (UI bunu "düşme karesi çiz" sinyali olarak kullanıyor).
   settle(state) {
     let guard = 0;
     let changed = true;
+    let any = false;
     while (changed && guard++ < 200) {
       const moved = this.applyGravity(state);
       const spawned = this.refillTop(state);
       changed = moved || spawned;
+      if (changed) any = true;
     }
+    return any;
   },
 
   // Oynanabilir hamle: patlatılabilir bir power-up ya da eşleşme doğuran bir takas.

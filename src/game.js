@@ -3,8 +3,10 @@
 
 const Game = {
   state: null,
+  busy: false,
 
   start(levelIndex) {
+    this.busy = false;
     const level = LEVELS[levelIndex];
     const built = Board.build(level);
     this.state = {
@@ -42,13 +44,23 @@ const Game = {
   // hamle harcanmaz.
   swap(r1, c1, r2, c2) {
     const state = this.state;
-    if (!state || state.status !== 'playing') return null;
+    if (!state || state.status !== 'playing' || this.busy) return null;
     if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return null;
 
     const a = Board.at(state, r1, c1);
     const b = Board.at(state, r2, c2);
     if (!Board.isFreeTile(a) || !Board.isFreeTile(b)) return null;
 
+    // İki power-up yan yana gelirse birleşirler.
+    if (a.tile.power && b.tile.power) {
+      const events = [{ type: 'swap', from: [r1, c1], to: [r2, c2] }];
+      state.chainDepth = 0;
+      PowerUps.combo(state, r1, c1, r2, c2, events);
+      return this.spend(events);
+    }
+    // Renk temizleyiciyi normal bir taşla takas etmek o rengi hedefler.
+    if (a.tile.power === 'color') return this.activate(r1, c1, b.tile.color);
+    if (b.tile.power === 'color') return this.activate(r2, c2, a.tile.color);
     // Power-up'ı sürüklemek onu patlatır.
     if (a.tile.power) return this.activate(r1, c1);
     if (b.tile.power) return this.activate(r2, c2);
@@ -64,23 +76,27 @@ const Game = {
     const events = [{ type: 'swap', from: [r1, c1], to: [r2, c2] }];
     state.chainDepth = 0;
     this.consume(matches, events, [[r1, c1], [r2, c2]]);
-    state.moves -= 1;
-    this.resolve(events);
-    return { invalid: false, events };
+    return this.spend(events);
   },
 
   // Bir power-up'a tıklamak onu patlatır ve 1 hamle harcar.
-  activate(r, c) {
+  activate(r, c, targetColor) {
     const state = this.state;
-    if (!state || state.status !== 'playing') return null;
+    if (!state || state.status !== 'playing' || this.busy) return null;
     const cell = Board.at(state, r, c);
     if (!Board.isFreeTile(cell) || !cell.tile.power) return null;
 
     const events = [];
     state.chainDepth = 0;
-    PowerUps.activate(state, r, c, events);
-    state.moves -= 1;
-    this.resolve(events);
+    PowerUps.activate(state, r, c, events, targetColor);
+    return this.spend(events);
+  },
+
+  // Hamleyi düşer ve çözümleme adımlarını başlatır. Adımları UI sürer
+  // (settleStep / matchStep / finishMove), böylece düşme ve zincirler görünür.
+  spend(events) {
+    this.state.moves -= 1;
+    this.busy = true;
     return { invalid: false, events };
   },
 
@@ -109,28 +125,49 @@ const Game = {
     }
   },
 
-  // Düşme + besleme + zincirleme eşleşmeler. Zincirler ek hamle yakmaz.
-  resolve(events) {
+  // --- Çözümleme adımları ------------------------------------------------
+  // Bir hamle şu döngüyle çözülür ve her adım ayrı bir kare olarak çizilir:
+  //   settleStep → matchStep → settleStep → ... → finishMove
+
+  // Taşları düşür, üstten besle, Armadillo'yu indir. Bir şey kıpırdadıysa true.
+  settleStep(events) {
     const state = this.state;
-    let guard = 0;
-    while (guard++ < 40) {
-      Board.settle(state);
-      const matches = Board.findMatches(state);
-      if (!matches.length) break;
-      events.push({ type: 'cascade' });
-      this.consume(matches, events, []);
-    }
-
-    Board.settle(state);
+    const moved = Board.settle(state);
+    const before = events.length;
     this.stepArmadillo(state, events);
-    Board.settle(state);
-    Board.removeInitialMatches(state);
+    const armadilloMoved = events.length > before;
+    if (armadilloMoved) Board.settle(state);
+    return moved || armadilloMoved;
+  },
 
-    if (!Board.hasAnyMove(state)) {
+  // Oluşan yeni eşleşmeleri patlatır. Zincirler ek hamle yakmaz.
+  matchStep(events) {
+    const matches = Board.findMatches(this.state);
+    if (!matches.length) return false;
+    events.push({ type: 'cascade' });
+    this.consume(matches, events, []);
+    return true;
+  },
+
+  // Hamlenin sonu: oynanabilirlik kontrolü ve kazanma/kaybetme.
+  finishMove(events) {
+    if (!Board.hasAnyMove(this.state)) {
       this.ensurePlayable();
       events.push({ type: 'shuffle' });
     }
     this.checkEnd();
+    this.busy = false;
+  },
+
+  // Adımları tek seferde tüketir (bot ve testler için).
+  resolveAll(events) {
+    let guard = 0;
+    while (guard++ < 200) {
+      if (this.settleStep(events)) continue;
+      if (this.matchStep(events)) continue;
+      break;
+    }
+    this.finishMove(events);
   },
 
   // Armadillo, altındaki hücre boşaldıkça sütununda aşağı iner.

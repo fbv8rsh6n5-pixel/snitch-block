@@ -81,19 +81,28 @@ const SPRITE = `
   <rect x="20" y="34" width="60" height="8" rx="4" fill="#fff" opacity=".45"/>
 </symbol>
 
-<symbol id="p-tnt" viewBox="0 0 100 100">
-  <linearGradient id="gBarrel" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#c98a3c"/><stop offset="40%" stop-color="#a2632a"/><stop offset="100%" stop-color="#6e3d13"/>
-  </linearGradient>
-  <rect x="20" y="26" width="60" height="56" rx="10" fill="url(#gBarrel)"/>
-  <rect x="20" y="40" width="60" height="9" fill="#f0c04a"/>
-  <rect x="20" y="62" width="60" height="9" fill="#f0c04a"/>
-  <rect x="24" y="46" width="52" height="18" rx="4" fill="#f5d97a"/>
-  <text x="50" y="60" font-size="17" font-weight="900" text-anchor="middle" fill="#7a3d0c" font-family="Verdana,sans-serif">TNT</text>
-  <path d="M50 26c0-8 8-8 10-14" stroke="#d9d2c2" stroke-width="4" fill="none" stroke-linecap="round"/>
+<symbol id="p-color" viewBox="0 0 100 100">
+  <radialGradient id="gDisco" cx="35%" cy="28%" r="80%">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="60%" stop-color="#cfd8ee"/><stop offset="100%" stop-color="#6a76a0"/>
+  </radialGradient>
+  <circle cx="50" cy="50" r="36" fill="url(#gDisco)"/>
+  <path d="M50 14a36 36 0 0 0-30 16h60a36 36 0 0 0-30-16z" fill="#ffd451"/>
+  <path d="M14 50a36 36 0 0 0 8 22h56a36 36 0 0 0 8-22z" fill="#47a8ff" opacity=".9"/>
+  <path d="M22 72a36 36 0 0 0 56 0z" fill="#4fd18b"/>
+  <path d="M20 30h60a36 36 0 0 1 4 20H16a36 36 0 0 1 4-20z" fill="#ff5b6e" opacity=".9"/>
+  <circle cx="50" cy="50" r="36" fill="none" stroke="#fff" stroke-width="4"/>
+  <path d="M50 14v72M14 50h72" stroke="#fff" stroke-width="2.5" opacity=".7"/>
+  <ellipse cx="36" cy="32" rx="10" ry="7" fill="#fff" opacity=".75" transform="rotate(-25 36 32)"/>
 </symbol>
 
-<symbol id="p-snitch" viewBox="0 0 100 100">
+<!-- Kutudan çıkan Snitch (uçuş efekti) -->
+<symbol id="fx-snitch" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="24" fill="#fff36b"/>
+  <circle cx="50" cy="50" r="14" fill="#fff"/>
+  <path d="M50 4l8 26 26 8-26 8-8 26-8-26-26-8 26-8z" fill="#ffc23d" opacity=".95"/>
+</symbol>
+
+<symbol id="p-bomb" viewBox="0 0 100 100">
   <radialGradient id="gBomb" cx="35%" cy="30%" r="80%">
     <stop offset="0" stop-color="#c7a6ff"/><stop offset="45%" stop-color="#7d4fd6"/><stop offset="100%" stop-color="#3c1d7a"/>
   </radialGradient>

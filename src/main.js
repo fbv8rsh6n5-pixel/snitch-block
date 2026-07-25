@@ -1,14 +1,49 @@
 // Giriş noktası: takas girdisi (tıkla-tıkla ve sürükle) + oyun akışı.
 
 (function () {
-  const RULES = '3+ aynı rengi yan yana getir · 4\'lü → ✨ Snitch · L/T → 🚀 Roket · 5\'li → 💣 TNT';
+  const RULES = '3+ aynı rengi yan yana getir · 4\'lü → 🚀 Roket · L/T → 💣 Bomba · 5\'li → 🌈 Renk temizleyici';
 
   function startLevel(index) {
     const state = Game.start(index);
     UI.clearSelection();
+    UI.lastPos = null;
     UI.hideOverlay();
     UI.render(state);
     try { localStorage.setItem('snitch.level', String(index)); } catch (err) { /* private mode */ }
+  }
+
+  function endMove() {
+    if (Game.state.status === 'playing') return;
+    setTimeout(function () {
+      UI.showOverlay(
+        Game.state,
+        function () { startLevel(Math.min(Game.state.levelIndex + 1, LEVELS.length - 1)); },
+        function () { startLevel(Game.state.levelIndex); }
+      );
+    }, 420);
+  }
+
+  // Hamleyi adım adım oynatır: önce patlama karesi, sonra düşme, sonra varsa
+  // zincirleme eşleşme. Her adım ayrı çizilir ki board bir anda yenilenmiş gibi
+  // görünmesin.
+  function stepLoop() {
+    const events = [];
+    if (Game.settleStep(events)) {
+      UI.render(Game.state);
+      UI.flash(events);
+      setTimeout(stepLoop, 210);
+      return;
+    }
+    if (Game.matchStep(events)) {
+      UI.render(Game.state);
+      UI.flash(events);
+      setTimeout(stepLoop, 190);
+      return;
+    }
+    Game.finishMove(events);
+    UI.render(Game.state);
+    UI.flash(events);
+    endMove();
   }
 
   function afterMove(result) {
@@ -20,17 +55,9 @@
       return;
     }
     UI.clearSelection();
-    UI.render(Game.state);
+    UI.render(Game.state);   // patlama karesi: eşleşen taşlar boşaldı
     UI.flash(result.events);
-    if (Game.state.status !== 'playing') {
-      setTimeout(function () {
-        UI.showOverlay(
-          Game.state,
-          function () { startLevel(Math.min(Game.state.levelIndex + 1, LEVELS.length - 1)); },
-          function () { startLevel(Game.state.levelIndex); }
-        );
-      }, 420);
-    }
+    setTimeout(stepLoop, 150);
   }
 
   function cellFromEvent(ev) {
@@ -43,6 +70,7 @@
     let drag = null;
 
     board.addEventListener('pointerdown', function (ev) {
+      if (Game.busy) return;              // çözümleme oynarken girdi kilitli
       const cell = cellFromEvent(ev);
       if (!cell) return;
       drag = { r: cell.r, c: cell.c, x: ev.clientX, y: ev.clientY, moved: false };
